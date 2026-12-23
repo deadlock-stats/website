@@ -1,0 +1,42 @@
+---
+import { links } from "../site.ts";
+---
+
+<section id="faq" class="faq wrap" aria-labelledby="faq-title">
+  <h2 id="faq-title">FAQ</h2>
+  <div>
+    <details>
+      <summary>How good are the recommended builds?</summary>
+      <p>They are statistics, not coaching. Items are compared with other purchases from the same phase of the game, which reduces the bias toward expensive late items but does not remove it.</p>
+    </details>
+    <details>
+      <summary>The Live page stays empty.</summary>
+      <p>Check in Settings that <code>-condebug</code> is set and the game folder is right, then restart Deadlock.</p>
+    </details>
+    <details>
+      <summary>The players show up late, or not at all.</summary>
+      <p>Install the build loader. With it, the app reads both teams from the game's HUD. Without it, the app has to wait for the match's live broadcast, which starts later and is sometimes missing.</p>
+    </details>
+    <details>
+      <summary>I can't see the overlay.</summary>
+      <p>It only shows while Deadlock is in front, and only in borderless window mode. On Linux with Wayland, your desktop decides whether it may stay on top.</p>
+    </details>
+    <details>
+      <summary>How do I use a build without the build loader?</summary>
+      <p>Click "Copy build", then in the game: shop → Browse builds → Create new build → Paste → Save.</p>
+    </details>
+    <details>
+      <summary>What does the build loader do with my clipboard?</summary>
+      <p>Deadlock only accepts builds from the clipboard, so the app borrows it for a moment and then puts back what you had copied. On Linux it can only restore text, so it loads no build while an image or files are on the clipboard.</p>
+    </details>
+    <details>
+      <summary>Does recording cost FPS?</summary>
+      <p>About 3 % in our test on an RX 6600 XT with the graphics card at its limit, and nothing with an FPS cap. That was measured with a test program, not in Deadlock yet. A match takes about 3 GB; Settings can delete old recordings for you. On Linux, recording needs <a href={links.recorder}>gpu-screen-recorder</a>.</p>
+    </details>
+    <details>
+      <summary>A match is missing from my profile.</summary>
+      <p>deadlock-api.com can take up to a day to pick up a match. Until then, the app shows what it found in the game's log.</p>
+    </details>
+    <p>Something else? <a href={links.bug}>Report it on GitHub</a>.</p>
+  </div>
+</section>

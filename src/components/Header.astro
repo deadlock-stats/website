@@ -1,0 +1,15 @@
+---
+import { links } from "../site.ts";
+import Logo from "./Logo.astro";
+---
+
+<header class="top wrap">
+  <a class="brand" href="/"><Logo />Deadlock Stats</a>
+  <nav aria-label="Main">
+    <a class="far" href="/#privacy">Privacy</a>
+    <a class="far" href="/#features">Features</a>
+    <a class="far" href="/#faq">FAQ</a>
+    <a href={links.repo}>GitHub</a>
+    <a class="btn" href="/#download">Download</a>
+  </nav>
+</header>

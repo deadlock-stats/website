@@ -1,0 +1,49 @@
+# Deadlock Stats website
+
+The website of [Deadlock Stats](https://github.com/deadlock-stats/deadlock-stats), a free, open source companion app for Deadlock on Windows and Linux.
+
+It is a static [Astro](https://astro.build) site without JavaScript in the browser. It sets no cookies and loads nothing from other servers. A content security policy in every page enforces that.
+
+## Run it
+
+You need Node 24 or newer and pnpm.
+
+```sh
+pnpm install
+pnpm dev       # with live reload
+pnpm build     # static files in dist/
+pnpm preview   # serves dist/
+pnpm check     # types
+pnpm test      # checks dist/, run pnpm build first
+```
+
+## Settings
+
+[src/site.ts](src/site.ts) holds the two things that change:
+
+- `url`: the public address. Canonical links, the sitemap, `robots.txt` and the preview image derive from it.
+- `release`: the published app version, such as `"0.3.0"`. While it is `null`, the site says "First release coming soon".
+
+## Publishing
+
+`pnpm build:release` builds the site for the public. It stops when the domain, one of the values below or a download file is missing.
+
+| Variable | Content |
+| --- | --- |
+| `IMPRINT_NAME` | Name for the imprint |
+| `IMPRINT_ADDRESS` | Postal address, lines separated by commas |
+| `IMPRINT_EMAIL` | Email address |
+
+They come from the environment or from a local `.env` (see [.env.example](.env.example)), which Git ignores. Never commit real values. Without them, the pages show placeholders.
+
+The site is not hosted yet, and no workflow publishes it.
+
+## Pictures
+
+The app pictures in `src/assets/shots` show the real interface with invented players. Leave names and IDs of real players out of new ones. Game images in them belong to Valve.
+
+## License
+
+[GPL-3.0](LICENSE). The font [Big Shoulders](https://github.com/xotypeco/big_shoulders) is under the [SIL Open Font License 1.1](src/assets/fonts/OFL-BigShoulders.txt).
+
+Deadlock Stats is a fan project. It is not affiliated with or endorsed by Valve.

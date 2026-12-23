@@ -1,0 +1,18 @@
+---
+import { links } from "../site.ts";
+import Logo from "./Logo.astro";
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="brand" href="/"><Logo />Deadlock Stats</a>
+    <ul>
+      <li><a href={links.repo}>GitHub</a></li>
+      <li><a href={links.license}>License: GPL-3.0</a></li>
+      <li><a href={links.api}>Data: deadlock-api.com</a></li>
+      <li><a href="/imprint">Imprint</a></li>
+      <li><a href="/privacy">Privacy policy</a></li>
+    </ul>
+    <p>Deadlock Stats is a fan project. It is not affiliated with or endorsed by Valve.</p>
+  </div>
+</footer>

@@ -1,0 +1,36 @@
+/** Everything that changes when the site moves to its domain or the app gets a release. */
+export const site = {
+  /**
+   * The one place for the public address: canonical links, sitemap, robots.txt and the preview
+   * image derive from it. `.invalid` is a placeholder, and `pnpm build:release` refuses it.
+   */
+  url: "https://deadlock-stats.invalid",
+
+  /** The published app version, such as "0.3.0". `null` shows "First release coming soon". */
+  release: null as string | null,
+};
+
+const repo = "https://github.com/deadlock-stats/deadlock-stats";
+export const links = {
+  repo,
+  releases: `${repo}/releases`,
+  changelog: `${repo}/blob/main/CHANGELOG.md`,
+  source: `${repo}/blob/main/CONTRIBUTING.md#building-from-source`,
+  bug: `${repo}/issues/new`,
+  license: `${repo}/blob/main/LICENSE`,
+  api: "https://deadlock-api.com",
+  recorder: "https://git.dec05eba.com/gpu-screen-recorder/about/",
+};
+
+export type Download = { system: string; kind: string; file: (version: string) => string };
+
+/** File names as the app's release workflow uploads them; `pnpm build:release` checks that they exist. */
+export const downloads: Download[] = [
+  { system: "Windows 10 and 11", kind: ".exe setup", file: (v) => `Deadlock.Stats_${v}_x64-setup.exe` },
+  { system: "Debian, Ubuntu", kind: ".deb", file: (v) => `Deadlock.Stats_${v}_amd64.deb` },
+  { system: "Fedora, openSUSE", kind: ".rpm", file: (v) => `Deadlock.Stats-${v}-1.x86_64.rpm` },
+  { system: "Other Linux", kind: ".AppImage", file: (v) => `Deadlock.Stats_${v}_amd64.AppImage` },
+];
+
+export const downloadUrl = (download: Download, version: string) =>
+  `${links.releases}/download/v${version}/${download.file(version)}`;

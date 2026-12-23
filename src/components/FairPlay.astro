@@ -1,0 +1,19 @@
+<section id="fair-play" class="fair wrap" aria-labelledby="fair-title">
+  <h2 id="fair-title">Fair play</h2>
+  <ul class="nos">
+    <li><b>No</b> reading game memory</li>
+    <li><b>No</b> injecting code</li>
+    <li><b>No</b> simulating input</li>
+  </ul>
+  <div class="fair-foot">
+    <p>It reads files and public data.</p>
+    <details>
+      <summary>What it changes when you ask it to</summary>
+      <ul>
+        <li>The build loader is one file in <code>game/citadel/addons</code>. It presses the shop's own buttons. Remove it any time in Settings. When you update the app, an installed loader is updated too.</li>
+        <li>If a game update switches mods off, "Turn mods back on" restores one line in <code>gameinfo.gi</code>, after a backup.</li>
+        <li>Adding <code>-condebug</code> for you edits Deadlock's launch options in Steam, after a backup. Deadlock only writes the log the app reads when this option is set.</li>
+      </ul>
+    </details>
+  </div>
+</section>

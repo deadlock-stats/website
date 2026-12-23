@@ -1,0 +1,62 @@
+---
+import { links } from "../site.ts";
+
+const stays = [
+  "Settings",
+  "Matches found in the game's log",
+  "Cached results",
+  "The app's own log",
+  "Recordings and clips, if you turn recording on",
+];
+---
+
+<section id="privacy" class="privacy" aria-labelledby="privacy-title">
+  <div class="pc">
+    <h2 id="privacy-title"><span>No Overwolf.</span> <span>No ads.</span> <span>No account.</span> <span>No tracking.</span></h2>
+    <div class="stays">
+      <h3>Stays on your PC</h3>
+      <ul>{stays.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  </div>
+
+  <div class="net">
+    <h3>This goes online</h3>
+    <ul>
+      <li class="wire">
+        <h4>deadlock-api.com</h4>
+        <p>Match data and game images</p>
+      </li>
+      <li class="wire send">
+        <label class="switch">
+          <input type="checkbox" checked />
+          <span class="knob" aria-hidden="true"></span>
+          <span>Send match IDs</span>
+        </label>
+        <p class="when-on">After a match, so it shows up within minutes. The one thing the app reports.</p>
+        <p class="when-off">Nothing is reported. A match can take up to a day to show up.</p>
+        <p class="quiet">A demo. The real switch is in the app's Settings.</p>
+      </li>
+      <li class="wire">
+        <h4>Steam</h4>
+        <p>Profile pictures</p>
+      </li>
+      <li class="wire">
+        <h4>GitHub</h4>
+        <p>Updates and the team page</p>
+      </li>
+      <li class="none">
+        <h4>A Deadlock Stats server</h4>
+        <p>There is none.</p>
+      </li>
+    </ul>
+    <details>
+      <summary>What is in these requests?</summary>
+      <p>
+        What the app wants to show: heroes, filters, a match or a player's account. As with any internet
+        request, the server also sees your IP address. deadlock-api.com is a community project, not run by
+        us or by Valve.
+      </p>
+      <p>No usage data and no crash reports are sent. You can <a href={links.repo}>check all of this in the code</a>.</p>
+    </details>
+  </div>
+</section>

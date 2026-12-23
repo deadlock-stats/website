@@ -1,0 +1,7 @@
+---
+import { imprint } from "../lib/imprint.ts";
+
+const { email } = imprint;
+---
+
+<p>Email: {email ? <a href={`mailto:${email}`}>{email}</a> : <mark>[Email missing: IMPRINT_EMAIL]</mark>}</p>

@@ -1,0 +1,64 @@
+---
+import build from "../assets/shots/build.webp";
+import heroes from "../assets/shots/heroes.webp";
+import items from "../assets/shots/items.webp";
+import matchups from "../assets/shots/matchups.webp";
+import strengths from "../assets/shots/strengths.webp";
+import Shot from "./Shot.astro";
+
+const more = [
+  ["Overlay", "Both teams, your build and your souls on top of the game. It opens when a match starts and hides when you leave Deadlock."],
+  ["Straight into the game", "Copy the build and paste it in the shop, or let the optional build loader load it for you."],
+  ["Player tags", "See who is on a losing streak, dies early or plays one hero only."],
+  ["Profiles", "Rank progress, match history with a map replay, and a map of where you die."],
+  ["Published builds", "Browse the builds that win most, also from high ranks only."],
+  ["Recordings", "Optional. Record your matches, jump to every kill, death and objective, and save clips."],
+];
+---
+
+<section id="features" class="features wrap" aria-labelledby="features-title">
+  <h2 id="features-title">What it tells you</h2>
+
+  <article class="feature">
+    <div class="say">
+      <h3>What to buy</h3>
+      <p>Items for lane, mid game and late game, counters against the enemy team, and the skill order.</p>
+    </div>
+    <Shot
+      src={build}
+      alt="A build for Infernus against six enemies, in the columns Lane, Mid game, Late game, Counter and If ahead. Every item shows its win rate and how often it was bought."
+      class="crop tall"
+      sizes="(min-width: 1264px) 1200px, (min-width: 700px) 94vw, 166vw"
+      widths={[480, 720, 960, 1200, 1856]}
+    />
+  </article>
+
+  <article class="feature side">
+    <div class="say">
+      <h3>What to work on</h3>
+      <p>Your strengths and weaknesses against players of your rank. Pick a goal, and every match shows whether you met it.</p>
+    </div>
+    <Shot
+      src={strengths}
+      alt="A chart with six scores out of 100: Fighting 88, Aim 74, Objectives 24, Farming 62, Laning 45 and Survival 41, next to the scores of the 20 matches before."
+      class="crop"
+      sizes="(min-width: 1264px) 780px, (min-width: 900px) 64vw, (min-width: 700px) 94vw, 158vw"
+      widths={[480, 720, 960, 1240, 1656]}
+    />
+  </article>
+
+  <article class="feature meta">
+    <div class="say">
+      <h3>What wins right now</h3>
+      <p>Tier lists for heroes and items, and every hero ranked against the enemy team you pick.</p>
+    </div>
+    <Shot src={heroes} alt="Hero tier list from S to F with win rates." sizes="(min-width: 1264px) 600px, (min-width: 700px) 48vw, calc(100vw - 2 * clamp(18px, 4vw, 32px))" widths={[340, 480, 680, 912]} />
+    <Shot src={items} alt="Item tier list, compared with items of the same price." sizes="(min-width: 1264px) 600px, (min-width: 700px) 48vw, calc(100vw - 2 * clamp(18px, 4vw, 32px))" widths={[340, 480, 680, 1030]} />
+    <Shot class="crop flat" src={matchups} alt="Heroes ranked by their expected win rate against a picked enemy team." sizes="(min-width: 1264px) 1200px, (min-width: 700px) 94vw, 176vw" widths={[480, 720, 960, 1240, 1656]} />
+  </article>
+
+  <dl class="more">
+    {more.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+  </dl>
+  <p class="quiet">The players in these pictures and their stats are made up. Hero and item numbers are from deadlock-api.com, December 2026.</p>
+</section>

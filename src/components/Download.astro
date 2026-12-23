@@ -1,0 +1,37 @@
+---
+import { downloads, downloadUrl, links, site } from "../site.ts";
+
+const { release } = site;
+---
+
+<section id="download" class="download wrap" aria-labelledby="download-title">
+  <div>
+    <h2 id="download-title">{release ? "Download" : "First release coming soon"}</h2>
+    {
+      release ? (
+        <p>Version {release}. <a href={links.changelog}>What is new</a></p>
+      ) : (
+        <>
+          <p>It will be on GitHub. Until then, you can <a href={links.source}>build the app from source</a>.</p>
+          <a class="btn primary big" href={links.releases}>Releases on GitHub</a>
+        </>
+      )
+    }
+  </div>
+  <div>
+    <ul class="files">
+      {
+        downloads.map((d) => (
+          <li>
+            <span>{d.system}</span>
+            {release ? <a class="btn primary" href={downloadUrl(d, release)}>{d.kind}</a> : <b>{d.kind}</b>}
+          </li>
+        ))
+      }
+    </ul>
+    <details>
+      <summary>Windows shows a SmartScreen warning?</summary>
+      <p>The Windows setup is not code-signed, so SmartScreen may warn you the first time you run it. Updates install from inside the app when you click the button, and only if they are signed by this project.</p>
+    </details>
+  </div>
+</section>

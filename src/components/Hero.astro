@@ -1,0 +1,38 @@
+---
+import live from "../assets/shots/live.webp";
+import overlay from "../assets/shots/overlay.webp";
+import { links, site } from "../site.ts";
+import Shot from "./Shot.astro";
+---
+
+<section class="hero wrap">
+  <h1>Get better at Deadlock. <br />No&nbsp;ads, no&nbsp;account, no&nbsp;tracking.</h1>
+  <div class="hero-act">
+    <p class="lead">See who you are up against, get a build made for this match, and find out what to work on next.</p>
+    <div class="buttons">
+      <a class="btn primary big" href="#download">Download</a>
+      <a class="btn big" href={links.repo}>View on GitHub</a>
+    </div>
+    <p class="quiet">
+      Free and open source, for Windows and Linux.<br />
+      {site.release ? `Version ${site.release}` : "First release coming soon"}
+    </p>
+  </div>
+  <div class="stage">
+    <Shot
+      src={live}
+      alt="The Live page during a match: six enemies with their win rate, games and rank on their hero, and below it a build against this team."
+      class="crop window"
+      sizes="(min-width: 1264px) 1200px, (min-width: 700px) 94vw, 142vw"
+      widths={[480, 720, 960, 1200, 1680, 2400]}
+      eager
+    />
+    <Shot
+      class="stage-overlay"
+      src={overlay}
+      alt="The overlay: both teams with rank and win rate, the build as item icons, and the souls ahead of the rank average."
+      sizes="(min-width: 1264px) 440px, (min-width: 700px) 36vw, calc(100vw - 2 * clamp(18px, 4vw, 32px))"
+      widths={[340, 440, 660, 880]}
+    />
+  </div>
+</section>

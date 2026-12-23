@@ -1,0 +1,95 @@
+---
+import Contact from "../components/Contact.astro";
+import Email from "../components/Email.astro";
+import Layout from "../layouts/Layout.astro";
+
+const github = {
+  pages: "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
+  privacy: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+};
+const decision = "https://eur-lex.europa.eu/eli/dec_impl/2023/1795/oj";
+const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Laender-node.html";
+---
+
+<Layout title="Privacy policy · Deadlock Stats" description="Privacy policy (Datenschutzerklärung) of the Deadlock Stats website." noindex>
+  <article class="legal wrap">
+    <h1>Privacy policy</h1>
+    <p>
+      This privacy policy explains which personal data is processed when you visit this website. In short: there
+      are no cookies, no analytics and no tracking, and nothing is loaded from other servers.
+    </p>
+    <p>
+      It covers the website only. What the app keeps on your PC and which connections it makes is described in
+      the <a href="/#privacy">privacy section of the start page</a>.
+    </p>
+
+    <h2>1. Controller</h2>
+    <Contact />
+    <Email />
+
+    <h2>2. Hosting on GitHub Pages</h2>
+    <p>
+      This website is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco,
+      CA 94107, USA. When you visit the site, GitHub processes technically necessary data, in particular your IP
+      address, the date and time of access, the requested file and information about your browser and operating
+      system, in order to deliver the website and to protect the service against abuse. GitHub
+      states that it <a href={github.pages}>logs and stores visitors' IP addresses for security purposes</a>. I have no
+      access to these logs.
+    </p>
+    <p>
+      The legal basis is Art. 6 (1) (f) GDPR; my legitimate interest lies in providing the website securely and
+      reliably. The recipients are GitHub, Inc. and GitHub B.V. in the Netherlands. Data may be transferred to the
+      USA in the process. GitHub is certified under the EU-U.S. Data Privacy Framework, for which
+      an <a href={decision}>adequacy decision of the European Commission</a> exists (Art. 45 GDPR).
+    </p>
+    <p>
+      GitHub names no fixed storage period for these logs. It depends on their purpose and on legal obligations.
+      For details, see <a href={github.privacy}>GitHub's privacy statement</a>. You are not obliged to provide this
+      data, but the website cannot be delivered to you without an IP address.
+    </p>
+
+    <h2>3. No cookies, no analytics, no tracking</h2>
+    <p>
+      This website does not set any cookies, stores nothing in your browser and does not use analytics or tracking
+      tools, advertising or social media plugins. Fonts and images are served directly from this website. Consent
+      under § 25 TDDDG is therefore not required.
+    </p>
+
+    <h2>4. Contact by email</h2>
+    <p>
+      If you write to me, I process your email address and your message in order to reply. The legal basis is
+      Art. 6 (1) (f) GDPR; my legitimate interest lies in answering you. I delete the message once it is no longer
+      needed and no legal obligation requires keeping it.
+    </p>
+
+    <h2>5. Links to other websites</h2>
+    <p>
+      This website contains links to other websites, for example GitHub and deadlock-api.com. Only when you click
+      such a link does your browser connect to the respective website; from then on, the privacy policy of that
+      provider applies.
+    </p>
+
+    <h2>6. Your rights</h2>
+    <p>
+      You have the right of access (Art. 15 GDPR), rectification (Art. 16 GDPR), erasure (Art. 17 GDPR),
+      restriction of processing (Art. 18 GDPR) and data portability (Art. 20 GDPR). To exercise these rights,
+      please contact me at the email address above.
+    </p>
+    <p>
+      <strong>You also have the right to object at any time, on grounds relating to your particular situation, to
+      processing based on Art. 6 (1) (f) GDPR (Art. 21 GDPR).</strong>
+    </p>
+    <p>
+      You can lodge a complaint with a data protection supervisory authority (Art. 77 GDPR), for example the one of
+      your federal state. Here is a <a href={authorities}>list of the German authorities</a>. There is no automated
+      decision-making or profiling.
+    </p>
+
+    <h2>7. Changes</h2>
+    <p>
+      I will update this privacy policy whenever the website changes in a way that affects the processing of
+      personal data.
+    </p>
+    <p class="quiet">Last updated: December 2026</p>
+  </article>
+</Layout>

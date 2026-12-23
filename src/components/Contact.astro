@@ -1,0 +1,10 @@
+---
+import { imprint } from "../lib/imprint.ts";
+
+const { name, address } = imprint;
+---
+
+<address>
+  {name ?? <mark>[Name missing: IMPRINT_NAME]</mark>}
+  {address?.length ? address.map((line) => <><br />{line}</>) : <><br /><mark>[Address missing: IMPRINT_ADDRESS]</mark></>}
+</address>

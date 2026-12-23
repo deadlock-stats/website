@@ -1,0 +1,59 @@
+---
+import Contact from "../components/Contact.astro";
+import Email from "../components/Email.astro";
+import Layout from "../layouts/Layout.astro";
+import { links } from "../site.ts";
+---
+
+<Layout title="Imprint · Deadlock Stats" description="Imprint (Impressum) of the Deadlock Stats website." noindex>
+  <article class="legal wrap">
+    <h1>Imprint</h1>
+
+    <h2>Information according to § 5 DDG</h2>
+    <Contact />
+
+    <h2>Contact</h2>
+    <Email />
+
+    <h2>Fan project</h2>
+    <p>Deadlock Stats is a private, non-commercial fan project. It is not affiliated with or endorsed by Valve.</p>
+
+    <h2>Liability for content</h2>
+    <p>
+      The contents of this website have been created with the greatest possible care. However, I cannot
+      guarantee that the contents are accurate, complete or up to date. As a service provider, I am responsible
+      for my own content on these pages under general law in accordance with § 7 (1) DDG. According to §§ 8 to 10
+      DDG, however, I am not obliged to monitor transmitted or stored third-party information or to investigate
+      circumstances that indicate illegal activity.
+    </p>
+    <p>
+      Obligations to remove or block the use of information under general law remain unaffected. Liability in
+      this respect is only possible from the point in time at which a specific legal violation becomes known. As
+      soon as I become aware of such violations, I will remove the content in question immediately.
+    </p>
+
+    <h2>Liability for links</h2>
+    <p>
+      This website contains links to external third-party websites over whose content I have no control. I
+      therefore cannot accept any liability for this external content. The respective provider or operator of the
+      linked pages is always responsible for their content. The linked pages were checked for possible legal
+      violations at the time of linking, and no illegal content was recognisable at that time.
+    </p>
+    <p>
+      Permanent monitoring of the content of linked pages is not reasonable without concrete indications of a
+      legal violation. As soon as I become aware of any legal violations, I will remove such links immediately.
+    </p>
+
+    <h2>Copyright</h2>
+    <p>
+      The content and works created by me on this website are subject to German copyright law. The source code of
+      this website and of the app is published under the <a href={links.license}>GPL-3.0</a>, which sets out how
+      you may use, change and share it.
+    </p>
+    <p>
+      Game images in the pictures of the app belong to Valve. Should you become aware of a copyright
+      infringement, please let me know. As soon as I become aware of any infringements, I will remove such
+      content immediately.
+    </p>
+  </article>
+</Layout>
