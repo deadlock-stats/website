@@ -1,10 +1,17 @@
+// ponytail: falls back to the last known version if GitHub is unreachable; bump it now and then.
+async function latestRelease(): Promise<string | null> {
+  const res = await fetch("https://api.github.com/repos/deadlock-stats/deadlock-stats/releases/latest").catch(() => null);
+  const tag: unknown = res?.ok ? (await res.json()).tag_name : null;
+  return typeof tag === "string" ? tag.replace(/^v/, "") : "0.3.0";
+}
+
 /** Everything that changes when the site moves to its domain or the app gets a release. */
 export const site = {
   /** The one place for the public address: canonical links, sitemap, robots.txt and the preview image derive from it. */
   url: "https://deadlockstats.app",
 
-  /** The published app version, such as "0.3.0". `null` shows "First release coming soon". */
-  release: "0.3.0" as string | null,
+  /** The latest GitHub release, fetched at build time, such as "0.3.0". `null` shows "First release coming soon". */
+  release: await latestRelease(),
 };
 
 const repo = "https://github.com/deadlock-stats/deadlock-stats";

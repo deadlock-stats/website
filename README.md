@@ -22,7 +22,7 @@ pnpm test      # checks dist/, run pnpm build first
 [src/site.ts](src/site.ts) holds the two things that change:
 
 - `url`: the public address. Canonical links, the sitemap, `robots.txt` and the preview image derive from it.
-- `release`: the published app version, such as `"0.3.0"`. While it is `null`, the site says "First release coming soon".
+- `release`: fetched from the latest GitHub release at build time, so a new release only needs a rebuild. If GitHub is unreachable it falls back to the last known version in `latestRelease()`.
 
 ## Publishing
 
