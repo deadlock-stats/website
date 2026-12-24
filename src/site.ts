@@ -4,7 +4,7 @@ export const site = {
   url: "https://deadlockstats.app",
 
   /** The published app version, such as "0.3.0". `null` shows "First release coming soon". */
-  release: null as string | null,
+  release: "0.3.0" as string | null,
 };
 
 const repo = "https://github.com/deadlock-stats/deadlock-stats";
