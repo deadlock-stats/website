@@ -19,6 +19,8 @@ export const links = {
   bug: `${repo}/issues/new`,
   license: `${repo}/blob/main/LICENSE`,
   api: "https://deadlock-api.com",
+  /** Has to be an invitation that never expires; `pnpm build:release` checks it. */
+  discord: "https://discord.gg/Wf2VBpGdZR",
   recorder: "https://git.dec05eba.com/gpu-screen-recorder/about/",
 };
 

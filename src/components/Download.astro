@@ -1,5 +1,6 @@
 ---
 import { downloads, downloadUrl, links, site } from "../site.ts";
+import Mark from "./Mark.astro";
 
 const { release } = site;
 ---
@@ -13,7 +14,10 @@ const { release } = site;
       ) : (
         <>
           <p>It will be on GitHub. Until then, you can <a href={links.source}>build the app from source</a>.</p>
-          <a class="btn primary big" href={links.releases}>Releases on GitHub</a>
+          <div class="buttons">
+            <a class="btn primary big" href={links.releases}>Releases on <Mark of="GitHub" /></a>
+            <a class="btn big" href={links.discord}>Join <Mark of="Discord" /></a>
+          </div>
         </>
       )
     }

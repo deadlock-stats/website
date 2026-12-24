@@ -1,6 +1,7 @@
 ---
 import { links } from "../site.ts";
 import Logo from "./Logo.astro";
+import Mark from "./Mark.astro";
 ---
 
 <header class="top wrap">
@@ -9,7 +10,8 @@ import Logo from "./Logo.astro";
     <a class="far" href="/#privacy">Privacy</a>
     <a class="far" href="/#features">Features</a>
     <a class="far" href="/#faq">FAQ</a>
-    <a href={links.repo}>GitHub</a>
+    <a href={links.repo}><Mark of="GitHub" /></a>
+    <a href={links.discord}><Mark of="Discord" /></a>
     <a class="btn" href="/#download">Download</a>
   </nav>
 </header>

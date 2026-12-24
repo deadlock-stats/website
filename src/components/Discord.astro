@@ -1,0 +1,18 @@
+---
+// Looks like Discord's widget, but is drawn here: the real one would load from discord.com on every visit.
+import { links } from "../site.ts";
+import Logo from "./Logo.astro";
+import Mark from "./Mark.astro";
+---
+
+<aside class="discord" aria-labelledby="discord-title">
+  <p class="discord-head"><Mark of="Discord" /><span aria-hidden="true">Discord</span></p>
+  <div class="discord-body">
+    <Logo />
+    <div>
+      <h3 id="discord-title">Deadlock Stats</h3>
+      <p>Questions, ideas or a bug? Come and talk to us.</p>
+    </div>
+  </div>
+  <a class="btn" href={links.discord}>Join <Mark of="Discord" /></a>
+</aside>

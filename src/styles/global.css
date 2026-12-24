@@ -64,12 +64,13 @@ h4 { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
 .skip:focus { top: 12px; color: var(--gold-ink); }
 
 /* ---------- Buttons and disclosures ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel-2); color: var(--text); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel-2); color: var(--text); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .btn:hover { background: var(--panel-3); color: var(--text); }
 .btn:active { translate: 0 1px; }
 .btn.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 .btn.primary:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
 .btn.big { min-height: 54px; padding: 0 26px; font-size: 1.1rem; }
+.mark { flex: none; display: block; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 
 summary { cursor: pointer; font-weight: 600; padding: 11px 0 11px 20px; list-style: none; position: relative; }
@@ -85,7 +86,7 @@ details[open] { padding-bottom: 14px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; font-family: var(--display); font-weight: 750; font-size: 1.5rem; letter-spacing: 0.02em; color: var(--text); text-decoration: none; white-space: nowrap; }
 .brand:hover { color: var(--text); }
-.top nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 32px); }
+.top nav { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 32px); }
 .top nav a:not(.btn) { color: var(--text); text-decoration: none; padding-block: 10px; }
 .top nav a:not(.btn):hover { color: var(--gold); }
 
@@ -154,7 +155,7 @@ details[open] { padding-bottom: 14px; }
 /* ---------- Download ---------- */
 .download { display: grid; gap: 36px; }
 .download h2 + p { margin-top: 14px; max-width: 44ch; color: var(--muted); }
-.download .btn.big { margin-top: 26px; }
+.download .buttons { margin-top: 26px; }
 .files { border-top: var(--rule); }
 .files li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .files b { font-weight: 600; color: var(--muted); }
@@ -166,6 +167,15 @@ details[open] { padding-bottom: 14px; }
 .faq summary { padding-block: 16px; }
 .faq summary::before { top: 1.45em; }
 .faq > div > p { margin-top: 22px; }
+
+/* ---------- Discord ---------- */
+.discord { margin-top: 48px; max-width: 380px; border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.discord-head { display: flex; align-items: center; gap: 10px; padding: 13px 18px; background: #5865f2; color: #fff; font-weight: 700; font-size: 1.1rem; }
+.discord-body { display: flex; gap: 14px; padding: 20px 18px; }
+.discord-body svg { flex: none; width: 44px; height: 44px; }
+.discord-body h3 { font-size: 1.5rem; }
+.discord-body p { margin-top: 4px; color: var(--muted); }
+.discord .btn { display: flex; margin: 0 18px 18px; }
 
 /* ---------- Footer ---------- */
 .foot { margin-top: var(--gap); background: var(--spine); border-top: 1px solid var(--line); padding-block: 40px 48px; }
@@ -190,18 +200,18 @@ mark { background: #e8b24a24; color: #f0c56f; padding: 1px 6px; border-radius: 4
 
 /* ---------- Wider screens ---------- */
 
-@media (max-width: 719px) {
+@media (max-width: 767px) {
   .far { display: none; }
 }
 
-@media (max-width: 459px) {
+@media (max-width: 479px) {
   .top nav a:not(.btn) { display: none; }
 }
 
 @media (max-width: 359px) {
   .top { gap: 8px; }
   .top .btn { padding-inline: 12px; }
-  .brand { font-size: 1.3rem; gap: 7px; }
+  .brand { font-size: 1.2rem; gap: 6px; }
 }
 
 /* On a phone a whole window would be unreadable, so wide pictures show their most telling part. */
@@ -239,8 +249,9 @@ mark { background: #e8b24a24; color: #f0c56f; padding: 1px 6px; border-radius: 4
   .nos b { display: block; font-size: 6rem; }
   .fair-foot { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 0; }
   .download { grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
-  .faq { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; }
-  .faq > div { margin-top: 10px; }
+  .faq { display: grid; grid-template-columns: 1fr 2fr; grid-template-rows: auto 1fr; gap: 0 40px; }
+  .faq > div { grid-area: 1 / 2 / 3; margin-top: 10px; }
+  .discord { align-self: start; margin-top: 28px; }
 }
 
 /* ---------- Motion ---------- */
