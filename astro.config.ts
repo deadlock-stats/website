@@ -6,7 +6,7 @@ export default defineConfig({
   output: "static",
   trailingSlash: "never",
   build: {
-    // GitHub Pages serves imprint.html at /imprint without a redirect.
+    // Cloudflare Pages serves imprint.html at /imprint without a redirect.
     format: "file",
     // Every style in a file of its own, so the content security policy needs no exceptions.
     inlineStylesheets: "never",
