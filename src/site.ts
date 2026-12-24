@@ -1,10 +1,7 @@
 /** Everything that changes when the site moves to its domain or the app gets a release. */
 export const site = {
-  /**
-   * The one place for the public address: canonical links, sitemap, robots.txt and the preview
-   * image derive from it. `.invalid` is a placeholder, and `pnpm build:release` refuses it.
-   */
-  url: "https://deadlock-stats.invalid",
+  /** The one place for the public address: canonical links, sitemap, robots.txt and the preview image derive from it. */
+  url: "https://deadlockstats.app",
 
   /** The published app version, such as "0.3.0". `null` shows "First release coming soon". */
   release: null as string | null,
