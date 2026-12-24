@@ -3,10 +3,7 @@ import Contact from "../components/Contact.astro";
 import Email from "../components/Email.astro";
 import Layout from "../layouts/Layout.astro";
 
-const github = {
-  pages: "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
-  privacy: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
-};
+const cloudflare = "https://www.cloudflare.com/privacypolicy/";
 const decision = "https://eur-lex.europa.eu/eli/dec_impl/2023/1795/oj";
 const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Laender-node.html";
 ---
@@ -27,25 +24,23 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
     <Contact />
     <Email />
 
-    <h2>2. Hosting on GitHub Pages</h2>
+    <h2>2. Hosting on Cloudflare</h2>
     <p>
-      This website is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco,
-      CA 94107, USA. When you visit the site, GitHub processes technically necessary data, in particular your IP
-      address, the date and time of access, the requested file and information about your browser and operating
-      system, in order to deliver the website and to protect the service against abuse. GitHub
-      states that it <a href={github.pages}>logs and stores visitors' IP addresses for security purposes</a>. I have no
-      access to these logs.
+      This website is hosted and delivered by Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.
+      When you visit the site, Cloudflare processes technically necessary data, in particular your IP address, the
+      date and time of access, the requested file and information about your browser and operating system, in order
+      to deliver the website and to protect the service against abuse.
     </p>
     <p>
       The legal basis is Art. 6 (1) (f) GDPR; my legitimate interest lies in providing the website securely and
-      reliably. The recipients are GitHub, Inc. and GitHub B.V. in the Netherlands. Data may be transferred to the
-      USA in the process. GitHub is certified under the EU-U.S. Data Privacy Framework, for which
-      an <a href={decision}>adequacy decision of the European Commission</a> exists (Art. 45 GDPR).
+      reliably. Data may be transferred to the USA in the process. Cloudflare is certified under the EU-U.S. Data
+      Privacy Framework, for which an <a href={decision}>adequacy decision of the European Commission</a> exists
+      (Art. 45 GDPR).
     </p>
     <p>
-      GitHub names no fixed storage period for these logs. It depends on their purpose and on legal obligations.
-      For details, see <a href={github.privacy}>GitHub's privacy statement</a>. You are not obliged to provide this
-      data, but the website cannot be delivered to you without an IP address.
+      How long Cloudflare keeps this data depends on its purpose and on legal obligations. For details, see
+      <a href={cloudflare}>Cloudflare's privacy policy</a>. You are not obliged to provide this data, but the
+      website cannot be delivered to you without an IP address.
     </p>
 
     <h2>3. No cookies, no analytics, no tracking</h2>
