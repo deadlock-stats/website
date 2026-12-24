@@ -23,6 +23,9 @@
   --gold: #e8cf9a;
   --gold-hover: #f1dcad;
   --gold-ink: #1b150c;
+  /* Only for the logo. */
+  --logo: #e6d8b8;
+  --logo-ink: #1c1a1d;
   --rule: 3px double var(--line-strong);
   --pad: clamp(18px, 4vw, 32px);
   --gap: clamp(72px, 10vw, 136px);
