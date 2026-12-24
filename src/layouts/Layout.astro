@@ -1,5 +1,6 @@
 ---
 import displayFont from "../assets/fonts/big-shoulders.woff2?url";
+import DownloadPopup from "../components/DownloadPopup.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import "../styles/global.css";
@@ -56,5 +57,6 @@ const csp = "default-src 'none'; img-src 'self' data:; style-src 'self'; font-sr
     <Header />
     <main id="main"><slot /></main>
     <Footer />
+    <DownloadPopup />
   </body>
 </html>

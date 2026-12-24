@@ -1,0 +1,61 @@
+---
+// Opens with the browser's own popover, so it needs no script.
+import { downloads, downloadUrl, links, site } from "../site.ts";
+
+const { release } = site;
+const windows = downloads.filter((d) => d.system.startsWith("Windows"));
+const groups = [
+  { name: "Windows", note: "64-bit", files: windows },
+  { name: "Linux", note: "64-bit", files: downloads.filter((d) => !windows.includes(d)) },
+];
+---
+
+<dialog id="get" class="get" popover aria-labelledby="get-title">
+  <div class="get-head">
+    <div>
+      <h2 id="get-title">Choose your system</h2>
+      <p class="quiet">{release ? `Version ${release}` : "First release coming soon"}</p>
+    </div>
+    <button class="btn get-close" type="button" popovertarget="get" popovertargetaction="hide" aria-label="Close" autofocus>×</button>
+  </div>
+  {
+    groups.map((group) => (
+      <section class="get-group">
+        <div>
+          <h3>{group.name}</h3>
+          <p class="quiet">{group.note}</p>
+        </div>
+        <ul>
+          {group.files.map((d) => (
+            <li>
+              <p>
+                <b>{d.system}</b>
+                <span class="quiet">{d.kind}</span>
+              </p>
+              {release ? (
+                <a class="btn primary" href={downloadUrl(d, release)} aria-label={`Download for ${d.system}`}>Download</a>
+              ) : (
+                <span class="get-soon">Coming soon</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <section class="get-group">
+    <div>
+      <h3>Source</h3>
+      <p class="quiet">Any system above</p>
+    </div>
+    <ul>
+      <li>
+        <p>
+          <b>Compile it yourself</b>
+          <span class="quiet">Build the app from its source code</span>
+        </p>
+        <a class="btn primary" href={links.source}>Build guide</a>
+      </li>
+    </ul>
+  </section>
+</dialog>
