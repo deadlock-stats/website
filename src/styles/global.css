@@ -104,15 +104,25 @@ details[open] { padding-bottom: 14px; }
 .top nav a:not(.btn):hover { color: var(--spirit); }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; isolation: isolate; padding-top: clamp(28px, 4.5vw, 60px); }
-/* A low moon and a skyline of spires and water towers. */
-.hero::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 372px; pointer-events: none; mask-image: linear-gradient(#000 70%, transparent); background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='170' viewBox='0 0 600 170'%3E%3Cpath fill='%232c261a' d='M0 170V118h28V96h10V80l8-22 8 22v16h12v34h22V70h14V52h6V30l3-18 3 18v22h6v18h14v64h24v-30h8v-12h-4V74l18-12 18 12v14h-4v12h8v40h20V92h16V66l6-8V40l4-30 4 30v18l6 8v26h16v48h26V104h38v-18h8V68l7-24 7 24v18h8v54h18V58h10V44h8V24l4-20 4 20v20h8v14h10v72h22v-34h30v18h16V78l10-20 10 20v52h20v-22h34v62z'/%3E%3C/svg%3E") left bottom / 600px 170px repeat-x,
-  radial-gradient(circle at calc(100% - 46px) 34px, #e6dac066 0 20px, #6fc2a524 22px, transparent 130px); }
+.hero { padding-top: clamp(28px, 4.5vw, 60px); }
+/* Night over the city, the full width of the window: an amber glow on the left, a blue-green one on the right,
+   and between them a skyline of spires and water towers. */
+main:has(.hero) { position: relative; }
+main:has(.hero)::before { content: ""; position: absolute; z-index: -1; inset: -100px 0 auto; height: 760px; pointer-events: none; background:
+  radial-gradient(ellipse 38% 500px at 0 200px, #e07f2f99, #d9772b5c 35%, #d9772b24 68%, transparent),
+  radial-gradient(ellipse 38% 500px at 100% 200px, #6fc2b86e, #6fc2b85c 35%, #6fc2b824 68%, transparent); }
+/* The city shows only toward the middle: dark shapes against a soft glow, lit from behind. */
+main:has(.hero)::after { content: ""; position: absolute; z-index: -1; inset: -100px 0 auto; height: 540px; pointer-events: none; mask-image: radial-gradient(ellipse 44% 270px at 50% 390px, #000 15%, transparent); background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='170' viewBox='0 0 600 170'%3E%3Cpath fill='%230b0a08' d='M0 170V118h28V96h10V80l8-22 8 22v16h12v34h22V70h14V52h6V30l3-18 3 18v22h6v18h14v64h24v-30h8v-12h-4V74l18-12 18 12v14h-4v12h8v40h20V92h16V66l6-8V40l4-30 4 30v18l6 8v26h16v48h26V104h38v-18h8V68l7-24 7 24v18h8v54h18V58h10V44h8V24l4-20 4 20v20h8v14h10v72h22v-34h30v18h16V78l10-20 10 20v52h20v-22h34v62z'/%3E%3C/svg%3E") left 0 bottom 68px / 600px 170px repeat-x,
+  linear-gradient(transparent 432px, #0b0a08 432px),
+  radial-gradient(ellipse 36% 210px at 50% 380px, #b9a57a4d, #b9a57a1f 55%, transparent); }
 .hero-act { display: grid; gap: 22px; margin-top: 26px; }
 .stage { position: relative; margin-top: clamp(36px, 4.5vw, 56px); }
 .shot { display: block; }
 .shot img { border: 1px solid var(--line-strong); border-radius: 3px; box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--line-strong), 0 30px 60px -20px #000; background: var(--panel); filter: sepia(0.18); }
+/* The big picture sinks into the page. The padding keeps its frame inside the mask. */
+.stage > .shot:not(.stage-overlay) { margin: -6px; padding: 6px; mask-image: linear-gradient(#000 45%, transparent 97%); }
+.stage > .shot:not(.stage-overlay) img { box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--line-strong); }
 .stage-overlay { margin-top: 14px; }
 .stage-overlay img { border-radius: 2px; }
 
