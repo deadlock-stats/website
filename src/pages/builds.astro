@@ -1,0 +1,50 @@
+---
+import build from "../assets/shots/build.webp";
+import Guide from "../components/Guide.astro";
+---
+
+<Guide
+  title="Deadlock Builds Against the Enemy Team · Deadlock Stats"
+  description="Get a Deadlock build for your hero against the six enemies in this match: items for lane, mid and late game, counters and skill order. Copy it into the game."
+  heading="Deadlock builds for this match"
+  lead="A build for your hero against the six enemies you are facing, made from the matches of the last 14 days."
+  shot={{
+    src: build,
+    alt: "A Deadlock build for Infernus against six enemies, in the columns Lane, Mid game, Late game, Counter and If ahead, with the win rate and number of buys of every item.",
+    widths: [480, 716, 960, 1432],
+  }}
+>
+  <h2>What is in a build</h2>
+  <ul>
+    <li><strong>Lane, mid game and late game:</strong> the items that do best on your hero in each phase.</li>
+    <li><strong>Counter:</strong> items that win more often than usual against the heroes on the other team.</li>
+    <li><strong>If ahead:</strong> expensive items for when you have souls to spare.</li>
+    <li><strong>Skill order:</strong> which ability to unlock and upgrade next.</li>
+  </ul>
+
+  <h2>How the items are picked</h2>
+  <p>
+    Players who can afford an expensive item are often winning already, so its win rate looks better than the item
+    is. That is why every item is compared with items of the same price, bought in the same phase of the game. This
+    reduces the bias but does not remove it. Each item shows how often it was bought, so you can see how much a number
+    is worth.
+  </p>
+
+  <h2>How to get it into the game</h2>
+  <ol>
+    <li>Click "Copy build" in the app.</li>
+    <li>In the game, open the shop and go to Browse builds → Create new build.</li>
+    <li>Paste, then save.</li>
+  </ol>
+  <p>
+    Or install the optional build loader. It is one file in Deadlock's addons folder that loads the build in the
+    shop for you, and you can remove it any time in Settings.
+  </p>
+
+  <h2>Builds outside a match</h2>
+  <p>
+    Every hero has its own page with a build, skills, items and matchups. Pick the enemies yourself, or filter
+    by rank and time. You can also browse the published builds that win most, and see the build
+    during the match in <a href="/overlay">the overlay</a>.
+  </p>
+</Guide>

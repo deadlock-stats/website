@@ -10,9 +10,11 @@ interface Props {
   description?: string;
   /** For pages with an address on them, and the error page. */
   noindex?: boolean;
+  /** schema.org data for search engines. */
+  data?: object;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, data } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, "") || "/", Astro.site);
 const image = new URL("/preview.png", Astro.site);
 
@@ -34,6 +36,7 @@ const csp = "default-src 'none'; img-src 'self' data:; style-src 'self'; font-sr
         <meta name="robots" content="noindex" />
       ) : (
         <>
+          <meta name="robots" content="max-image-preview:large" />
           <link rel="canonical" href={canonical} />
           <meta property="og:type" content="website" />
           <meta property="og:site_name" content="Deadlock Stats" />
@@ -49,7 +52,10 @@ const csp = "default-src 'none'; img-src 'self' data:; style-src 'self'; font-sr
       )
     }
     <meta name="theme-color" content="#100e0b" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {data && <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
   </head>
   <body>

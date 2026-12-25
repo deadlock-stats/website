@@ -6,8 +6,8 @@ import matchups from "../assets/shots/matchups.webp";
 import strengths from "../assets/shots/strengths.webp";
 import Shot from "./Shot.astro";
 
-const more = [
-  ["Overlay", "Both teams, your build and your souls on top of the game. It opens when a match starts and hides when you leave Deadlock."],
+const more: [name: string, text: string, link?: string][] = [
+  ["Overlay", "Both teams, your build and your souls on top of the game. It opens when a match starts and hides when you leave Deadlock.", "/overlay"],
   ["Straight into the game", "Copy the build and paste it in the shop, or let the optional build loader load it for you."],
   ["Player tags", "See who is on a losing streak, dies early or plays one hero only."],
   ["Profiles", "Rank progress, match history with a map replay, and a map of where you die."],
@@ -22,7 +22,7 @@ const more = [
   <article class="feature">
     <div class="say">
       <h3>What to buy</h3>
-      <p>Items for lane, mid game and late game, counters against the enemy team, and the skill order.</p>
+      <p>Items for lane, mid game and late game, counters against the enemy team, and the skill order. <a href="/builds">How the builds are made</a></p>
     </div>
     <Shot
       src={build}
@@ -58,7 +58,7 @@ const more = [
   </article>
 
   <dl class="more">
-    {more.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+    {more.map(([name, text, link]) => <div><dt>{name}</dt><dd>{text}{link && <> <a href={link}>More about it</a></>}</dd></div>)}
   </dl>
   <p class="quiet">The players in these pictures and their stats are made up. Hero and item numbers are from deadlock-api.com, December 2026.</p>
 </section>

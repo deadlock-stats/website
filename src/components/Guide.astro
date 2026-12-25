@@ -1,0 +1,37 @@
+---
+import type { ImageMetadata } from "astro";
+import Layout from "../layouts/Layout.astro";
+import Shot from "./Shot.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  lead: string;
+  shot?: { src: ImageMetadata; alt: string; widths: number[] };
+}
+const { title, description, heading, lead, shot } = Astro.props;
+
+const pages = [
+  ["/overlay", "The overlay"],
+  ["/builds", "Builds"],
+  ["/no-overwolf", "Without Overwolf"],
+].filter(([path]) => path !== Astro.url.pathname.replace(/\.html$/, ""));
+---
+
+<Layout title={title} description={description}>
+  <article class="legal guide wrap">
+    <h1>{heading}</h1>
+    <p class="lead">{lead}</p>
+    <div class="buttons">
+      <button class="btn primary big" type="button" popovertarget="get">Download</button>
+      <a class="btn big" href="/#features">All features</a>
+    </div>
+    {shot && <Shot src={shot.src} alt={shot.alt} widths={shot.widths} sizes="(min-width: 780px) 716px, calc(100vw - 2 * clamp(18px, 4vw, 32px))" eager />}
+    <slot />
+    <nav class="guide-more" aria-label="More about the app">
+      {pages.map(([path, name]) => <a href={path}>{name}</a>)}
+      <a href="/#faq">FAQ</a>
+    </nav>
+  </article>
+</Layout>

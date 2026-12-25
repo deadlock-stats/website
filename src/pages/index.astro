@@ -6,11 +6,39 @@ import Features from "../components/Features.astro";
 import Hero from "../components/Hero.astro";
 import Privacy from "../components/Privacy.astro";
 import Layout from "../layouts/Layout.astro";
+import { links, site } from "../site.ts";
+
+const description =
+  "A free Deadlock stats tracker and overlay: ranks and win rates of both teams, a build made for this match, and what to work on next. No Overwolf, no ads, no account.";
+const home = new URL("/", Astro.site).href;
+
+// Tells search engines the site's name and what the app is. Ratings stay out until there are real ones.
+const data = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${home}#website`, name: "Deadlock Stats", alternateName: ["DeadlockStats", "deadlockstats.app"], url: home, inLanguage: "en" },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${home}#app`,
+      name: "Deadlock Stats",
+      description,
+      url: home,
+      image: new URL("/preview.png", Astro.site).href,
+      applicationCategory: "GameApplication",
+      operatingSystem: "Windows, Linux",
+      offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      license: "https://www.gnu.org/licenses/gpl-3.0.html",
+      sameAs: [links.repo, links.discord],
+      ...(site.release && { softwareVersion: site.release, downloadUrl: `${home}#download`, releaseNotes: links.changelog }),
+    },
+  ],
+};
 ---
 
 <Layout
-  title="Deadlock Stats: a companion app for Deadlock"
-  description="See who you are up against, get a build made for this match, and find out what to work on next. Free and open source, for Windows and Linux. No ads, no account, no tracking."
+  title="Deadlock Stats: Free Stats Tracker & Overlay App"
+  description={description}
+  data={data}
 >
   <Hero />
   <Privacy />
