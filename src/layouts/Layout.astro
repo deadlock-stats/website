@@ -19,7 +19,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, 
 const image = new URL("/preview.png", Astro.site);
 
 // The browser itself refuses anything from another server, scripts included.
-const csp = "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
+const csp = "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'";
 ---
 
 <!doctype html>

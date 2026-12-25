@@ -10,8 +10,8 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build",
-    "build:release": "node scripts/check-release.mjs && astro check && astro build",
+    "build": "node scripts/get-demo.mjs && astro build",
+    "build:release": "node scripts/check-release.mjs && astro check && node scripts/get-demo.mjs && astro build",
     "preview": "astro preview",
     "test": "node --test tests/*.test.mjs"
   },

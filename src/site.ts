@@ -1,3 +1,6 @@
+// @ts-expect-error: the project has no types for Node, and this is all it needs.
+import { existsSync } from "node:fs";
+
 // ponytail: falls back to the last known version if GitHub is unreachable; bump it now and then.
 async function latestRelease(): Promise<string | null> {
   const res = await fetch("https://api.github.com/repos/deadlock-stats/deadlock-stats/releases/latest").catch(() => null);
@@ -13,6 +16,9 @@ export const site = {
   /** The latest GitHub release, fetched at build time, such as "0.3.0". `null` shows "First release coming soon". */
   release: await latestRelease(),
 };
+
+/** The app's demo, or `null` when `scripts/get-demo.mjs` found none. */
+export const demo = existsSync("public/demo/index.html") ? "/demo/index.html" : null;
 
 const repo = "https://github.com/deadlock-stats/deadlock-stats";
 export const links = {
