@@ -1,7 +1,7 @@
 // Checks the finished site in dist/, so run `pnpm build` first.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { site } from "../src/site.ts";
 
@@ -50,7 +50,8 @@ test("no page loads anything from another server or runs a script", () => {
   for (const page of pages) {
     // Data for search engines sits in a script tag too, but does not run.
     const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
-    assert.doesNotMatch(html, /<(script|iframe)\b/i, page);
+    assert.doesNotMatch(html, /<script\b/i, page);
+    for (const [tag] of html.matchAll(/<iframe\b[^>]*>/gi)) assert.match(tag, / src="\/demo\/index\.html"/, page);
     for (const [tag] of html.matchAll(/<(?:img|source|link)\b[^>]*>/gi)) {
       if (/rel="canonical"/.test(tag)) continue;
       assert.doesNotMatch(tag, /(?:src|srcset|href)="[^"]*\/\//i, `${page}: ${tag}`);
@@ -59,6 +60,13 @@ test("no page loads anything from another server or runs a script", () => {
   for (const file of readdirSync(new URL("../dist/_astro/", import.meta.url)).filter((f) => f.endsWith(".css"))) {
     assert.doesNotMatch(dist(`_astro/${file}`), /url\(["']?(?:https?:)?\/\/|@import/i);
   }
+});
+
+test("the demo stays out of search engines and loads only its own files", { skip: !existsSync(new URL("../dist/demo/", import.meta.url)) }, () => {
+  const html = dist("demo/index.html").replaceAll("&#39;", "'");
+  assert.match(html, /name="robots" content="noindex"/);
+  assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'none'; [^"]*connect-src 'self'/);
+  assert.doesNotMatch(html, /https?:\/\//);
 });
 
 test("the release check stops without the imprint values or the domain", () => {

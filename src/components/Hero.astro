@@ -1,7 +1,7 @@
 ---
 import live from "../assets/shots/live.webp";
 import overlay from "../assets/shots/overlay.webp";
-import { links, site } from "../site.ts";
+import { demo, links, site } from "../site.ts";
 import Mark from "./Mark.astro";
 import Shot from "./Shot.astro";
 ---
@@ -12,6 +12,7 @@ import Shot from "./Shot.astro";
     <p class="lead">See who you are up against, get a build made for this match, and find out what to work on next.</p>
     <div class="buttons">
       <button class="btn primary big" type="button" popovertarget="get">Download</button>
+      {demo && <a class="btn big to-demo" href="#demo">Live demo</a>}
       <a class="btn big" href={links.repo}>View on <Mark of="GitHub" /></a>
     </div>
     <p class="quiet">

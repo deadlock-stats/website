@@ -2,7 +2,7 @@
 
 The website of [Deadlock Stats](https://github.com/deadlock-stats/deadlock-stats), a free, open source companion app for Deadlock on Windows and Linux.
 
-It is a static [Astro](https://astro.build) site without JavaScript in the browser. It sets no cookies and loads nothing from other servers. A content security policy in every page enforces that.
+It is a static [Astro](https://astro.build) site. Its pages run no JavaScript; only the demo of the app, in a frame of its own, does. It sets no cookies and loads nothing from other servers. A content security policy in every page enforces that.
 
 ## Run it
 
@@ -37,6 +37,10 @@ pnpm test      # checks dist/, run pnpm build first
 They come from the environment or from a local `.env` (see [.env.example](.env.example)), which Git ignores. Never commit real values. Without them, the pages show placeholders.
 
 Cloudflare builds and hosts the site. Every release of the app starts a new build.
+
+## Demo
+
+The demo on the start page is the app's own interface with made-up players. `pnpm build` takes it from the app's latest release (`web-demo.tar.gz`) into `public/demo`, which Git ignores. To try one out before a release, run `pnpm demo:build` in the app's repository and copy `dist-demo` to `public/demo`. Without a demo, the page leaves the section out.
 
 ## Pictures
 

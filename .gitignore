@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# The app's demo comes from its release
+public/demo/
 .astro/
 .env
 .env.*

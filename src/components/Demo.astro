@@ -1,0 +1,18 @@
+---
+import { demo } from "../site.ts";
+---
+
+{
+  demo && (
+    <section id="demo" class="demo wrap" aria-labelledby="demo-title">
+      <div class="demo-head">
+        <h2 id="demo-title">Try it here</h2>
+        <p>The app itself, running in your browser. Click around as you like. Players and matches are made up.</p>
+      </div>
+      <iframe src={demo} title="Demo of the Deadlock Stats app" loading="lazy" allow="clipboard-write" />
+      <p class="quiet">
+        Hero and item numbers were recorded from deadlock-api.com. The demo makes no requests to other servers and saves nothing.
+      </p>
+    </section>
+  )
+}
