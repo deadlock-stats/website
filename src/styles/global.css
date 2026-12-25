@@ -239,6 +239,12 @@ body:has(.get:popover-open) { overflow: hidden; }
 .legal li + li { margin-top: 8px; }
 .legal address { font-style: normal; }
 .legal a { overflow-wrap: anywhere; }
+.legal ol { padding-left: 1.4em; margin-top: 12px; }
+.guide code { white-space: nowrap; }
+.guide .buttons { margin-top: 26px; }
+.guide .shot { margin-top: var(--head-gap); }
+.guide-more { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: var(--head-gap); padding-top: 10px; border-top: var(--rule); }
+.guide-more a { padding-block: 9px; }
 mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border-radius: 4px; }
 .lost { padding-block: clamp(48px, 10vw, 140px) 40px; }
 .lost .lead { margin: 18px 0 30px; }

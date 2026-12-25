@@ -1,0 +1,36 @@
+---
+import Guide from "../components/Guide.astro";
+import { links } from "../site.ts";
+---
+
+<Guide
+  title="Deadlock Stats Without Overwolf: How It Works"
+  description="Deadlock Stats is a stats tracker and overlay for Deadlock that runs without Overwolf. What it reads, what it sends, and what it cannot do because of that."
+  heading="Deadlock stats without Overwolf"
+  lead="Deadlock Stats is a program of its own. You install one app, with no other platform, no ads and no account."
+>
+  <h2>How it knows about your match</h2>
+  <ul>
+    <li><strong>The game's log:</strong> with the launch option <code>-condebug</code>, Deadlock writes a log file. The app reads it to see when a match starts and which hero you play.</li>
+    <li><strong>The build loader:</strong> an optional mod that reads both teams and your souls from the game's own HUD.</li>
+    <li><strong>deadlock-api.com:</strong> a community project with public match data. Ranks, win rates, builds and match history come from there.</li>
+  </ul>
+
+  <h2>What it never does</h2>
+  <p>It does not read game memory, inject code or simulate input. The overlay is a normal window on top of the game.</p>
+
+  <h2>What it cannot do because of that</h2>
+  <ul>
+    <li>The overlay needs borderless window mode. It cannot show on top of full screen.</li>
+    <li>Without the build loader, the players come from the match's live broadcast. That starts later and is sometimes missing.</li>
+    <li>deadlock-api.com can take up to a day to pick up a finished match.</li>
+  </ul>
+
+  <h2>What goes online</h2>
+  <p>
+    After a match, the app gives deadlock-api.com the match ID so the match shows up sooner. You can turn that off.
+    There are no usage data, no crash reports and no Deadlock Stats server. The
+    <a href="/#privacy">privacy section</a> lists every connection, and the
+    <a href={links.repo}>source code</a> is open.
+  </p>
+</Guide>

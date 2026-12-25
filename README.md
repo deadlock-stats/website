@@ -36,7 +36,7 @@ pnpm test      # checks dist/, run pnpm build first
 
 They come from the environment or from a local `.env` (see [.env.example](.env.example)), which Git ignores. Never commit real values. Without them, the pages show placeholders.
 
-The site is not hosted yet, and no workflow publishes it.
+Cloudflare builds and hosts the site. Every release of the app starts a new build.
 
 ## Pictures
 

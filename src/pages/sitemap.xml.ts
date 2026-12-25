@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 
 // The imprint and the privacy policy carry noindex, so they stay out of here.
-const pages = ["/"];
+const pages = ["/", "/overlay", "/builds", "/no-overwolf"];
 
 export const GET: APIRoute = ({ site }) => {
   const urls = pages.map((path) => `  <url><loc>${new URL(path, site).href}</loc></url>`).join("\n");

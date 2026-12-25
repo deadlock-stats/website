@@ -2,7 +2,7 @@
 async function latestRelease(): Promise<string | null> {
   const res = await fetch("https://api.github.com/repos/deadlock-stats/deadlock-stats/releases/latest").catch(() => null);
   const tag: unknown = res?.ok ? (await res.json()).tag_name : null;
-  return typeof tag === "string" ? tag.replace(/^v/, "") : "0.3.0";
+  return typeof tag === "string" ? tag.replace(/^v/, "") : "0.3.3";
 }
 
 /** Everything that changes when the site moves to its domain or the app gets a release. */

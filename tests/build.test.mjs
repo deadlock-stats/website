@@ -27,9 +27,29 @@ test("every page links to the imprint and the privacy policy", () => {
   }
 });
 
+test("every page for search engines is in the sitemap, with its own title and description", () => {
+  const sitemap = dist("sitemap.xml");
+  const listed = pages.filter((page) => !/name="robots" content="noindex"/.test(dist(page)));
+  assert.equal(sitemap.match(/<loc>/g).length, listed.length);
+  for (const pattern of [/<title>([^<]+)/, /name="description" content="([^"]+)/, /<h1[^>]*>([^<]+)/]) {
+    assert.equal(new Set(listed.map((page) => dist(page).match(pattern)?.[1])).size, listed.length, String(pattern));
+  }
+  for (const page of listed) {
+    const url = new URL(page === "index.html" ? "/" : `/${page.replace(".html", "")}`, site.url).href;
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`), page);
+    assert.ok(dist(page).includes(`rel="canonical" href="${url}"`), page);
+  }
+});
+
+test("the start page describes the site and the app for search engines", () => {
+  const data = JSON.parse(dist("index.html").match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+  assert.deepEqual(data["@graph"].map((x) => [x["@type"], x.name]), [["WebSite", "Deadlock Stats"], ["SoftwareApplication", "Deadlock Stats"]]);
+});
+
 test("no page loads anything from another server or runs a script", () => {
   for (const page of pages) {
-    const html = dist(page);
+    // Data for search engines sits in a script tag too, but does not run.
+    const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
     assert.doesNotMatch(html, /<(script|iframe)\b/i, page);
     for (const [tag] of html.matchAll(/<(?:img|source|link)\b[^>]*>/gi)) {
       if (/rel="canonical"/.test(tag)) continue;

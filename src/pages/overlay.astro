@@ -1,0 +1,44 @@
+---
+import overlay from "../assets/shots/overlay.webp";
+import Guide from "../components/Guide.astro";
+---
+
+<Guide
+  title="Free Deadlock Overlay with Ranks and Builds · Deadlock Stats"
+  description="A Deadlock overlay without Overwolf: both teams with rank and win rate, your build and skill order, and your souls against the average of your rank. Free and open source."
+  heading="Deadlock overlay"
+  lead="Both teams, your build and your souls, in one small window on top of the game."
+  shot={{
+    src: overlay,
+    alt: "The Deadlock Stats overlay: both teams with rank, games and win rate on their hero, the build as item icons, the skill order, and the souls ahead of the rank average.",
+    widths: [340, 480, 716, 880],
+  }}
+>
+  <h2>What it shows</h2>
+  <ul>
+    <li><strong>Every player:</strong> hero, rank, how many games they have on that hero and how many of them they won. Win and loss streaks stand next to the name.</li>
+    <li><strong>Your build:</strong> items for lane, mid game and late game, counters against this enemy team, and the skill order.</li>
+    <li><strong>Your souls:</strong> how many you have, and how far that is ahead of or behind the average player of your rank at the same minute. This needs the optional build loader.</li>
+  </ul>
+
+  <h2>When it opens</h2>
+  <p>
+    It opens when a match starts and closes when the match ends. It only shows while Deadlock is the window in front,
+    and it never takes the focus from the game. On Windows, <code>Ctrl+Shift+O</code> folds it down to its title bar.
+    You can change the hotkey, or stop the overlay from opening by itself, in Settings.
+  </p>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>Set Deadlock to <strong>borderless window</strong>. Nothing can be shown on top of full screen.</li>
+    <li>Set the launch option <code>-condebug</code>. The app adds it with one click when you start it for the first time.</li>
+  </ul>
+  <p>The overlay has not been tested with the game on Linux yet. If you try it there, tell us how it went.</p>
+
+  <h2>Is it safe to use?</h2>
+  <p>
+    The overlay is a window of its own that lies on top of the game. It does not read game memory, inject code or
+    simulate input. Player stats come from deadlock-api.com, a community project. Read
+    <a href="/no-overwolf">how the app works without Overwolf</a>.
+  </p>
+</Guide>
