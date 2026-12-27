@@ -1,0 +1,107 @@
+---
+import { Image } from "astro:assets";
+import { heroes, tierList } from "../lib/stats.ts";
+import { DAYS, TIERS, tooltip, type Kind } from "../lib/tiers.ts";
+import Layout from "../layouts/Layout.astro";
+
+interface Props {
+  kind: Kind;
+  title: string;
+  description: string;
+  heading: string;
+  /** What the value under each picture says. */
+  lead: string;
+}
+const { kind, title, description, heading, lead } = Astro.props;
+
+const list = await tierList(kind);
+const cards = new Map(list?.cards.map((c) => [c.id, c]));
+const ranked = list?.ranks ?? [];
+const unranked = [...cards.values()].filter((c) => !ranked.some((r) => r.id === c.id));
+const missing = ranked.length === 0;
+// For the details of an item: who buys it.
+const buyers = kind === "items" ? await heroes().catch(() => []) : [];
+
+const sections = [
+  ["/stats", "Heroes"],
+  ["/stats/items", "Items"],
+];
+const path = Astro.url.pathname.replace(/(\.html)?\/?$/, "");
+const built = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const rows = TIERS[kind].map(([id, , hint]) => ({
+  id,
+  hint,
+  entries: ranked.filter((r) => r.tier === id).map((r) => ({ card: cards.get(r.id)!, rank: r })),
+}));
+---
+
+<Layout title={title} description={description} live>
+  <div class="stats wrap" data-kind={kind}>
+    <nav class="sub" aria-label="Stats">
+      {sections.map(([href, name]) => <a class="btn" href={href} aria-current={path === href ? "page" : undefined}>{name}</a>)}
+    </nav>
+    <h1>{heading}</h1>
+    <p class="lead">{lead}</p>
+    <p class="quiet dated" hidden={missing}>Last {DAYS} days, all ranks. Data from deadlock-api.com, <span class="updated">{built}</span>.</p>
+    {missing && <p class="lead missing">The numbers could not be loaded. The app has them.</p>}
+    {kind === "items" && <p class="quiet hint" hidden>Click an item to see its details.</p>}
+    <div class="board" hidden={missing}>
+      {rows.map((tier) => (
+        <section class={`row row-${tier.id}`} aria-label={`Tier ${tier.id}`}>
+          <h2><span>{tier.id}</span><small>{tier.hint}</small></h2>
+          <ul>
+            {tier.entries.map(({ card, rank }) => (
+              <li data-id={card.id} data-price={card.price} data-cost={card.cost} data-slot={card.slot} title={tooltip(card.name, rank)}>
+                <Image src={card.image} alt="" width={56} height={56} densities={[1, 2]} />
+                <span>{card.name}</span>
+                <b>{rank.stat}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    {/* Those without numbers on the day of the build: they move up once they have some. */}
+    <ul class="unranked" hidden>
+      {unranked.map((card) => (
+        <li data-id={card.id} data-price={card.price} data-cost={card.cost} data-slot={card.slot}>
+          <Image src={card.image} alt="" width={56} height={56} densities={[1, 2]} />
+          <span>{card.name}</span>
+          <b></b>
+        </li>
+      ))}
+    </ul>
+    {kind === "items" && (
+      <>
+        {/* Filled by the script once an item is chosen. */}
+        <dialog id="item" class="get item-panel" popover aria-labelledby="item-title">
+          <div class="get-head">
+            <div class="item-head">
+              <span class="item-art"></span>
+              <div>
+                <h2 id="item-title"></h2>
+                <p class="quiet item-price"></p>
+              </div>
+            </div>
+            <button class="btn get-close" type="button" popovertarget="item" popovertargetaction="hide" aria-label="Close" autofocus>×</button>
+          </div>
+          <dl></dl>
+          <div class="item-heroes"></div>
+        </dialog>
+        <ul class="buyers" hidden>
+          {buyers.map((hero) => (
+            <li data-hero={hero.id}>
+              <Image src={hero.image} alt="" width={28} height={28} densities={[1, 2]} />
+              <span>{hero.name}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    <p>For other ranks, matchups, builds and your own profile, <button class="btn" type="button" popovertarget="get">get the app</button></p>
+  </div>
+</Layout>
+
+<script>
+  import "../scripts/live-tiers.ts";
+</script>

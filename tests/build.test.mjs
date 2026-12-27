@@ -6,7 +6,10 @@ import { test } from "node:test";
 import { site } from "../src/site.ts";
 
 const dist = (file) => readFileSync(new URL(`../dist/${file}`, import.meta.url), "utf8");
-const pages = readdirSync(new URL("../dist/", import.meta.url)).filter((f) => f.endsWith(".html"));
+// Every page, those in folders too. The demo is the app's own and has its own test.
+const pages = readdirSync(new URL("../dist/", import.meta.url), { recursive: true })
+  .map((f) => f.replaceAll("\\", "/"))
+  .filter((f) => f.endsWith(".html") && !f.startsWith("demo/"));
 
 test("pages with an address are noindex, not in the sitemap and not blocked", () => {
   const sitemap = dist("sitemap.xml");
@@ -46,11 +49,17 @@ test("the start page describes the site and the app for search engines", () => {
   assert.deepEqual(data["@graph"].map((x) => [x["@type"], x.name]), [["WebSite", "Deadlock Stats"], ["SoftwareApplication", "Deadlock Stats"]]);
 });
 
-test("no page loads anything from another server or runs a script", () => {
+test("no page takes files from another server or runs a script but its own", () => {
   for (const page of pages) {
     // Data for search engines sits in a script tag too, but does not run.
     const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
-    assert.doesNotMatch(html, /<script\b/i, page);
+    // One script of this site on the start page: it sets where the page snaps.
+    let own = page === "index.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
+    // And one on the stats pages, which may ask deadlock-api.com alone.
+    const live = page === "stats.html" || page.startsWith("stats/");
+    if (live) own = own.replace(/<script type="module" src="\/_astro\/[^"]+\.js"><\/script>/, "");
+    assert.equal(/connect-src 'self' https:\/\/api\.deadlock-api\.com;/.test(html), live, page);
+    assert.doesNotMatch(own, /<script\b/i, page);
     for (const [tag] of html.matchAll(/<iframe\b[^>]*>/gi)) assert.match(tag, / src="\/demo\/index\.html"/, page);
     for (const [tag] of html.matchAll(/<(?:img|source|link)\b[^>]*>/gi)) {
       if (/rel="canonical"/.test(tag)) continue;
