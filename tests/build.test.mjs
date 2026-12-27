@@ -58,7 +58,7 @@ test("no page takes files from another server or runs a script but its own", () 
     // And one on the stats pages, which may ask deadlock-api.com alone.
     const live = page === "stats.html" || page.startsWith("stats/");
     if (live) own = own.replace(/<script type="module" src="\/_astro\/[^"]+\.js"><\/script>/, "");
-    assert.equal(/connect-src https:\/\/api\.deadlock-api\.com;/.test(html), live, page);
+    assert.equal(/connect-src 'self' https:\/\/api\.deadlock-api\.com;/.test(html), live, page);
     assert.doesNotMatch(own, /<script\b/i, page);
     for (const [tag] of html.matchAll(/<iframe\b[^>]*>/gi)) assert.match(tag, / src="\/demo\/index\.html"/, page);
     for (const [tag] of html.matchAll(/<(?:img|source|link)\b[^>]*>/gi)) {

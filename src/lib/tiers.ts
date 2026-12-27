@@ -34,6 +34,17 @@ export function statsPath(kind: Kind): string {
 /** Every item split by the hero that bought it: one answer serves the details of every item. */
 export const itemHeroesPath = () => `${statsPath("items").replace("min_matches=200", "min_matches=20")}&bucket=hero`;
 
+/** Who buys what: `[item, hero, wins, buys]`, and how many matches each hero played. */
+export type Split = { rows: [number, number, number, number][]; games: [number, number][] };
+
+export async function itemSplit(): Promise<Split> {
+  const [items, heroes] = await Promise.all([get<Row[]>(itemHeroesPath()), get<Row[]>(statsPath("heroes"))]);
+  return {
+    rows: items.map((r) => [r.item_id!, r.bucket!, r.wins, r.matches]),
+    games: heroes.map((r) => [r.hero_id!, r.matches]),
+  };
+}
+
 /** Lower bound of the win rate, so few matches don't top the list by luck. */
 export function wilsonLower({ wins, matches }: Row, z = 1.96): number {
   const p = wins / matches;

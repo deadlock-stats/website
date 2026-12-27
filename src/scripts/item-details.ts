@@ -1,6 +1,6 @@
 // What the app shows about an item: its numbers, and on which heroes it is bought and wins.
 
-import { get, itemHeroesPath, percent, statsPath, wilsonLower, type Rank, type Row } from "../lib/tiers.ts";
+import { itemSplit, percent, wilsonLower, type Rank, type Row, type Split } from "../lib/tiers.ts";
 
 const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
@@ -17,11 +17,12 @@ export function itemDetails(stats: HTMLElement, cards: Map<number, HTMLLIElement
   const part = (selector: string) => panel.querySelector<HTMLElement>(selector)!;
   const buyers = new Map([...stats.querySelectorAll<HTMLLIElement>(".buyers li")].map((li) => [Number(li.dataset["hero"]), li]));
 
-  // Asked for with the first item someone opens, not with the page: it is a large answer.
-  let split: Promise<[Row[], Row[]]> | null = null;
+  // Asked for with the first item someone opens, not with the page: they are large answers.
+  let own: Promise<Split | null> | null = null;
+  let live: Promise<Split> | null = null;
   const load = () =>
-    (split ??= Promise.all([get<Row[]>(itemHeroesPath()), get<Row[]>(statsPath("heroes"))]).catch((error: unknown) => {
-      split = null;
+    (live ??= itemSplit().catch((error: unknown) => {
+      live = null;
       throw error;
     }));
 
@@ -53,21 +54,23 @@ export function itemDetails(stats: HTMLElement, cards: Map<number, HTMLLIElement
     panel.showPopover();
     panel.scrollTop = 0;
 
-    load()
-      .then(([itemRows, heroRows]) => {
-        if (shown !== id) return;
+    let current = false;
+    const copy = (own ??= fetch("/stats/item-heroes.json")
+      .then((res) => res.json() as Promise<Split | null>)
+      .catch(() => null));
+    const show = ({ rows: itemRows, games: heroGames }: Split) => {
         // Every player of every match once: the base for "bought in x% of games".
-        const games = heroRows.reduce((sum, r) => sum + r.matches, 0);
+        const games = heroGames.reduce((sum, [, matches]) => sum + matches, 0);
         if (games) bought.textContent = `${percent(rank.matches / games)} of games · ${compact(rank.matches)} buys`;
-        const played = new Map(heroRows.map((r) => [r.hero_id, r.matches]));
+        const played = new Map(heroGames);
         const by = itemRows
-          .filter((r) => r.item_id === id && r.matches > 0 && buyers.has(r.bucket ?? 0))
-          .map((r) => ({
-            hero: buyers.get(r.bucket!)!,
-            matches: r.matches,
-            winRate: r.wins / r.matches,
-            score: wilsonLower(r),
-            share: r.matches / (played.get(r.bucket) || r.matches),
+          .filter(([item, hero, , matches]) => item === id && matches > 0 && buyers.has(hero))
+          .map(([, hero, wins, matches]) => ({
+            hero: buyers.get(hero)!,
+            matches,
+            winRate: wins / matches,
+            score: wilsonLower({ wins, matches }),
+            share: matches / (played.get(hero) || matches),
           }));
         if (!by.length) return heroes.replaceChildren(el("p", "Not enough buys.", "quiet"));
         // Small samples say little about a hero: rank only heroes with enough buys.
@@ -86,10 +89,20 @@ export function itemDetails(stats: HTMLElement, cards: Map<number, HTMLLIElement
           ...group("Wins most on", [...reliable].sort((a, b) => b.score - a.score).slice(0, 5), (r) => percent(r.winRate)),
           ...group("Wins least on", [...reliable].sort((a, b) => a.winRate - b.winRate).slice(0, 5), (r) => percent(r.winRate)),
         );
+    };
+
+    // The site's own copy shows at once; the current numbers replace it when they arrive.
+    void copy.then((split) => {
+      if (split && shown === id && !current) show(split);
+    });
+    load()
+      .then((split) => {
+        current = true;
+        if (shown === id) show(split);
       })
-      .catch((error: unknown) => {
-        console.warn(`No hero split: ${error}`);
-        if (shown === id) heroes.replaceChildren(el("p", "The heroes could not be loaded.", "quiet"));
+      .catch(async (error: unknown) => {
+        console.warn(`No current hero split: ${error}`);
+        if (!(await copy) && shown === id) heroes.replaceChildren(el("p", "The heroes could not be loaded.", "quiet"));
       });
   }
 
