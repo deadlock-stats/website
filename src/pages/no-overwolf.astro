@@ -17,19 +17,25 @@ import { links } from "../site.ts";
   </ul>
 
   <h2>What it never does</h2>
-  <p>It does not read game memory, inject code or simulate input. The overlay is a normal window on top of the game.</p>
+  <p>It does not inject code or simulate input, and it does not read game memory during a match. The overlay is a normal window on top of the game.</p>
+  <p>
+    After a match, on Windows, it reads one thing from Deadlock's memory: the match's download key, which
+    deadlock-api.com needs to load the match's details. It changes nothing there. "Fast match details" in Settings
+    turns this off.
+  </p>
 
   <h2>What it cannot do because of that</h2>
   <ul>
     <li>The overlay needs borderless window mode. It cannot show on top of full screen.</li>
     <li>Without the in-game mod, the players come from the match's live broadcast. That starts later and is sometimes missing.</li>
-    <li>deadlock-api.com can take up to a day to pick up a finished match. With the in-game mod, only items, places and the map replay wait for it.</li>
+    <li>Items, places and the map replay come from deadlock-api.com, which often takes hours, sometimes up to a day. On Windows, "Fast match details" makes that faster. Without the in-game mod, the result waits for it too.</li>
   </ul>
 
   <h2>What goes online</h2>
   <p>
-    After a match, the app gives deadlock-api.com the match ID so the match shows up sooner. You can turn that off.
-    There are no usage data, no crash reports and no Deadlock Stats server.
+    After a match, the app sends its match ID to deadlock-api.com. On Windows, it also sends the match's server
+    number and download key, so the details show up sooner. One switch in Settings, "Fast match details", turns all
+    of it off. It is on by default. There are no usage data, no crash reports and no Deadlock Stats server.
     The <a href="/#privacy">privacy section</a> lists every connection, and
     the <a href={links.repo}>source code</a> is open.
   </p>
