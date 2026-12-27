@@ -1,14 +1,11 @@
 ---
 import TierList from "../../components/TierList.astro";
-import { itemTiers } from "../../lib/stats.ts";
-
-const tiers = await itemTiers();
 ---
 
 <TierList
+  kind="items"
   title="Deadlock Item Tier List · Deadlock Stats"
   description="Every Deadlock shop item from S to F, compared with items of the same price, over the last 14 days."
   heading="Item tier list"
   lead="Items by win rate against items of the same price, in points."
-  tiers={tiers}
 />

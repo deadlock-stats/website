@@ -1,14 +1,11 @@
 ---
 import TierList from "../../components/TierList.astro";
-import { heroTiers } from "../../lib/stats.ts";
-
-const tiers = await heroTiers();
 ---
 
 <TierList
+  kind="heroes"
   title="Deadlock Hero Tier List · Deadlock Stats"
   description="Every Deadlock hero from S to F by win rate over the last 14 days, all ranks."
   heading="Hero tier list"
   lead="Heroes by win rate. Few matches count for less."
-  tiers={tiers}
 />

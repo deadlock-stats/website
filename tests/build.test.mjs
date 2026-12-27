@@ -49,12 +49,16 @@ test("the start page describes the site and the app for search engines", () => {
   assert.deepEqual(data["@graph"].map((x) => [x["@type"], x.name]), [["WebSite", "Deadlock Stats"], ["SoftwareApplication", "Deadlock Stats"]]);
 });
 
-test("no page loads anything from another server or runs a script but its own", () => {
+test("no page takes files from another server or runs a script but its own", () => {
   for (const page of pages) {
     // Data for search engines sits in a script tag too, but does not run.
     const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
-    // One script of this site, on the start page: it sets where the page snaps.
-    const own = page === "index.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
+    // One script of this site on the start page: it sets where the page snaps.
+    let own = page === "index.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
+    // And one on the stats pages, which may ask deadlock-api.com alone.
+    const live = page === "stats.html" || page.startsWith("stats/");
+    if (live) own = own.replace(/<script type="module" src="\/_astro\/[^"]+\.js"><\/script>/, "");
+    assert.equal(/connect-src https:\/\/api\.deadlock-api\.com;/.test(html), live, page);
     assert.doesNotMatch(own, /<script\b/i, page);
     for (const [tag] of html.matchAll(/<iframe\b[^>]*>/gi)) assert.match(tag, / src="\/demo\/index\.html"/, page);
     for (const [tag] of html.matchAll(/<(?:img|source|link)\b[^>]*>/gi)) {
