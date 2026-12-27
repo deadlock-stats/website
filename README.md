@@ -2,7 +2,7 @@
 
 The website of [Deadlock Stats](https://github.com/deadlock-stats/deadlock-stats), a free, open source companion app for Deadlock on Windows and Linux.
 
-It is a static [Astro](https://astro.build) site. Its pages run no JavaScript; only the demo of the app, in a frame of its own, does. It sets no cookies and loads nothing from other servers. A content security policy in every page enforces that.
+It is a static [Astro](https://astro.build) site. The only JavaScript is a small script of its own on the start page, which sets where the page snaps, and the demo of the app, in a frame of its own. It sets no cookies and loads nothing from other servers. A content security policy in every page enforces that.
 
 ## Run it
 

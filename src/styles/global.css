@@ -291,6 +291,22 @@ body:has(.get:popover-open) { overflow: hidden; }
 .foot li a:hover { color: var(--spirit); }
 .foot p { color: var(--muted); font-size: 0.92rem; }
 
+/* ---------- Stats: tier lists ---------- */
+.stats { padding-top: clamp(20px, 3vw, 40px); }
+.stats h1 { font-size: clamp(2.1rem, 8.4vw, 4rem); margin-top: var(--head-gap); }
+.stats > p { margin-top: 12px; }
+.sub { display: flex; flex-wrap: wrap; gap: 8px; }
+.sub [aria-current] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.board { margin-block: 24px; border-top: var(--rule); }
+.row { display: grid; grid-template-columns: 76px 1fr; border-bottom: 1px solid var(--line-strong); }
+.row h2 { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px; background: var(--panel-2); text-align: center; }
+.row h2 small { font-family: var(--serif); font-size: 0.75rem; font-weight: 400; text-transform: none; color: var(--muted); }
+.row:is(.row-S, .row-A) h2 span { color: var(--gold); }
+.row ul { display: flex; flex-wrap: wrap; align-content: center; gap: 12px 6px; padding: 12px; min-height: 80px; }
+.row li { display: flex; flex-direction: column; align-items: center; width: 76px; text-align: center; font-size: 0.75rem; line-height: 1.25; }
+.row li img { width: 56px; height: 56px; object-fit: contain; }
+.row li span { margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+
 /* ---------- Legal pages and 404 ---------- */
 .legal { max-width: 780px; padding-top: clamp(28px, 5vw, 64px); }
 .legal h1 { font-size: clamp(2.1rem, 8.4vw, 4rem); }
@@ -312,12 +328,14 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
 
 /* ---------- Wider screens ---------- */
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .far { display: none; }
 }
 
 @media (max-width: 479px) {
-  .top nav a:not(.btn) { display: none; }
+  .row { grid-template-columns: 48px 1fr; }
+  .row ul { padding-inline: 4px; }
+  .top nav a:not(.btn, .keep) { display: none; }
   .top { gap: 8px; }
   .top nav { gap: 12px; }
   .top .btn { padding-inline: 10px; font-size: 1rem; letter-spacing: 0.04em; }

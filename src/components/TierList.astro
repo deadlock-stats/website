@@ -1,0 +1,58 @@
+---
+import { Image } from "astro:assets";
+import { DAYS, type Tier } from "../lib/stats.ts";
+import Layout from "../layouts/Layout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  /** What the value under each picture says. */
+  lead: string;
+  tiers: Tier[] | null;
+}
+const { title, description, heading, lead, tiers } = Astro.props;
+
+const sections = [
+  ["/stats", "Heroes"],
+  ["/stats/items", "Items"],
+];
+const path = Astro.url.pathname.replace(/(\.html)?\/?$/, "");
+const updated = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+---
+
+<Layout title={title} description={description}>
+  <div class="stats wrap">
+    <nav class="sub" aria-label="Stats">
+      {sections.map(([href, name]) => <a class="btn" href={href} aria-current={path === href ? "page" : undefined}>{name}</a>)}
+    </nav>
+    <h1>{heading}</h1>
+    <p class="lead">{lead}</p>
+    {
+      tiers ? (
+        <>
+          <p class="quiet">Last {DAYS} days, all ranks. Data from deadlock-api.com, {updated}.</p>
+          <div class="board">
+            {tiers.map((tier) => (
+              <section class={`row row-${tier.id}`} aria-label={`Tier ${tier.id}`}>
+                <h2><span>{tier.id}</span><small>{tier.hint}</small></h2>
+                <ul>
+                  {tier.entries.map((e) => (
+                    <li title={`${e.name}: ${(e.winRate * 100).toFixed(1)}% win rate, ${e.matches.toLocaleString("en-US")} matches`}>
+                      <Image src={e.image} alt="" width={56} height={56} densities={[1, 2]} />
+                      <span>{e.name}</span>
+                      <b>{e.stat}</b>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p class="lead">The numbers could not be loaded. The app has them.</p>
+      )
+    }
+    <p>For other ranks, matchups, builds and your own profile, <button class="btn" type="button" popovertarget="get">get the app</button></p>
+  </div>
+</Layout>
