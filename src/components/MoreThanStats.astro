@@ -1,0 +1,17 @@
+---
+const more: [name: string, text: string, link?: string][] = [
+  ["Overlay", "Both teams, your build and your souls on top of the game. It opens when a match starts and hides when you leave Deadlock.", "/overlay"],
+  ["Straight into the game", "Copy the build and paste it in the shop, or let the optional build loader load it for you."],
+  ["Player tags", "See who is on a losing streak, dies early or plays one hero only."],
+  ["Profiles", "Rank progress, match history with a map replay, and a map of where you die."],
+  ["Published builds", "Browse the builds that win most, also from high ranks only."],
+  ["Recordings", "Optional. Record your matches, jump to every kill, death and objective, and save clips."],
+];
+---
+
+<section class="rest wrap" aria-labelledby="more-title">
+  <h2 id="more-title">More than just stats</h2>
+  <dl class="more">
+    {more.map(([name, text, link]) => <div><dt>{name}</dt><dd>{text}{link && <> <a href={link}>More about it</a></>}</dd></div>)}
+  </dl>
+</section>

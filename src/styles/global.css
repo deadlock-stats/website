@@ -25,6 +25,8 @@
   --gold-hover: #d9b877;
   --gold-ink: #191309;
   --spirit: #6fc2a5;
+  /* The orange of the glow behind the first screen. */
+  --ember: #e07f2f;
   /* Film grain, drawn here so nothing has to be loaded. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .7 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -176,18 +178,65 @@ main:has(.hero)::after { content: ""; position: absolute; z-index: -1; inset: -1
 }
 
 /* ---------- Section ornament: a deco rule with a diamond ---------- */
-:is(.demo, .features, .fair, .download, .faq) h2::before { content: ""; display: block; width: 88px; height: 12px; margin-bottom: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='12'%3E%3Cpath fill='%23c6a15f' d='M0 5.5h32v1H0zM56 5.5h32v1H56zM44 0l6 6-6 6-6-6z'/%3E%3C/svg%3E") no-repeat; }
+:is(.demo, .features, .fair, .rest, .download, .faq) h2::before { content: ""; display: block; width: 88px; height: 12px; margin-bottom: 14px; background: var(--accent, var(--gold)); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='12'%3E%3Cpath fill='%23000' d='M0 5.5h32v1H0zM56 5.5h32v1H56zM44 0l6 6-6 6-6-6z'/%3E%3C/svg%3E") no-repeat; }
+/* These headings take the two glow colours, turn about down the page. */
+#features-title, #more-title, #faq-title { --accent: var(--spirit); color: var(--accent); }
+#demo-title, #fair-title, #download-title { --accent: var(--ember); color: var(--accent); }
 
 /* ---------- Features ---------- */
-.demo, .features, .fair, .download, .faq { padding-top: var(--gap); }
+.demo, .features, .fair, .rest, .download, .faq { padding-top: var(--gap); }
 .feature { margin-top: var(--head-gap); display: grid; gap: 22px; }
-.feature + .feature { margin-top: var(--gap); }
+.pics { display: grid; gap: 22px; }
+/* A gallery without scripts: the checked tab picks the one feature that shows. */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--head-gap) 0 0; padding: 0; border: 0; min-width: 0; }
+.tabs label { position: relative; cursor: pointer; }
+.tabs input { position: absolute; opacity: 0; margin: 0; }
+.tabs span { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--text); border-radius: 2px; background: var(--text); color: var(--panel-2); font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.tabs label:hover span { border-color: var(--spirit); }
+/* Until a tab is picked, the first one counts as picked. */
+.tabs input:checked + span, .show:not(:has(input:checked)) label:first-of-type span { background: var(--gold-ink); border-color: var(--gold); color: var(--gold); }
+.tabs input:focus-visible + span { outline: 2px solid var(--spirit); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.slides > .feature { display: none; }
+.show:not(:has(input:checked)) .buy, .show:has(#tab-buy:checked) .buy, .show:has(#tab-work:checked) .work, .show:has(#tab-wins:checked) .wins { display: grid; }
 .say p { margin-top: 8px; max-width: 52ch; color: var(--muted); text-wrap: pretty; }
-.more { margin-top: var(--gap); border-top: var(--rule); }
+.more { margin-top: var(--head-gap); border-top: var(--rule); }
 .more > div { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .more dt { font-weight: 600; }
 .more dd { color: var(--muted); max-width: 62ch; }
-.features > .quiet { margin-top: 18px; }
+.show > .quiet { margin-top: 18px; }
+
+/* On wide screens the gallery turns by itself, five seconds each, until a tab is picked.
+   The three lie on top of each other, so the page keeps its height as they change. */
+@media (min-width: 900px) {
+  .slides { display: grid; }
+  .slides > .feature { grid-area: 1 / 1; display: grid; visibility: hidden; }
+  .show:has(#tab-buy:checked) .buy, .show:has(#tab-work:checked) .work, .show:has(#tab-wins:checked) .wins { visibility: visible; }
+  .show:not(:has(input:checked)) .slides > .feature { animation: turn 15s step-end infinite; }
+  .show:not(:has(input:checked)) .tabs span { animation: lit 15s step-end infinite; }
+  .show:not(:has(input:checked)) :is(.slides > .work, .tabs label:nth-of-type(2) span) { animation-delay: -10s; }
+  .show:not(:has(input:checked)) :is(.slides > .wins, .tabs label:nth-of-type(3) span) { animation-delay: -5s; }
+  /* Pointing at the tabs or reaching them by keyboard holds the picture. */
+  .show:has(.tabs:hover, .tabs :focus-visible) :is(.slides > .feature, .tabs span) { animation-play-state: paused; }
+  /* A bar along the bottom of the lit button fills for as long as its picture stays. It takes the
+     button's own delay, and stops when the button does. */
+  .show:not(:has(input:checked)) .tabs span { position: relative; overflow: hidden; }
+  .show:not(:has(input:checked)) .tabs span::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--gold); transform-origin: left; animation: fill 15s linear infinite; animation-delay: inherit; animation-play-state: inherit; }
+  @keyframes fill { 0% { scale: 0 1; } 33.333% { scale: 1 1; opacity: 1; } 33.334%, 100% { scale: 0 1; opacity: 0; } }
+  @keyframes turn { 0% { visibility: visible; } 33.333%, 100% { visibility: hidden; } }
+  @keyframes lit {
+    0% { background: var(--gold-ink); border-color: var(--gold); color: var(--gold); }
+    33.333%, 100% { background: var(--text); border-color: var(--text); color: var(--panel-2); }
+  }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .show:not(:has(input:checked)) .slides > .feature { animation-name: turn-fade; animation-timing-function: linear; }
+  @keyframes turn-fade {
+    0% { opacity: 0; visibility: visible; }
+    3.333%, 33.323% { opacity: 1; visibility: visible; }
+    33.333%, 100% { opacity: 0; visibility: hidden; }
+  }
+}
 
 /* ---------- Fair play ---------- */
 .nos { margin-top: var(--head-gap); border-top: var(--rule); }
@@ -294,9 +343,7 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
   .hero-act .quiet { grid-column: 2; }
   .stage { padding-bottom: clamp(40px, 7vw, 96px); }
   .stage-overlay { position: absolute; right: -10px; bottom: 0; width: 36%; margin: 0; }
-  .meta { grid-template-columns: 749fr 847fr; }
-  .meta .say { grid-column: 1 / -1; }
-  .meta .flat { grid-column: 1 / -1; }
+  .pics { grid-template-columns: 749fr 847fr; }
   .more > div { display: grid; grid-template-columns: minmax(190px, 1fr) 2fr; gap: 24px; }
 }
 
@@ -325,6 +372,9 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .btn, summary, .foot a, .top nav a { transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease); }
+  .tabs span { transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease); }
+  .slides > .feature { animation: appear 500ms var(--ease); }
+  @keyframes appear { from { opacity: 0; } }
   .knob, .knob::after, .send::before { transition: background-color 200ms var(--ease), translate 200ms var(--ease), width 320ms var(--ease); }
   /* The connections leave the PC as the section scrolls in. Without support they are simply there. */
   @supports (animation-timeline: view()) {
@@ -334,6 +384,68 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
 }
 
 @media (forced-colors: active) {
+  h2::before, .tabs span::after { background: CanvasText; }
   .knob::after { background: CanvasText; }
   .wire::before, .wire::after { background: CanvasText; }
+}
+
+/* ---------- One screen per section ---------- */
+/* Only the start page, and only where a section can fit a screen. Elsewhere it scrolls as usual. */
+@media (min-width: 900px) and (min-height: 640px) {
+  /* Proximity: a screen settles into place when you stop near it, and never holds the scroll back. */
+  html:has(.hero) { scroll-snap-type: y proximity; }
+  .hero, .privacy, .demo, .features, .rest, .fair, .download, .faq { scroll-snap-align: start; }
+  .foot:is(main + *) { scroll-snap-align: end; }
+
+  /* The header shares the first screen. Its snap point is the very top of the page. */
+  .hero { scroll-margin-top: 100vh; display: flex; flex-direction: column; height: calc(100svh - 82px); min-height: 558px; padding-top: clamp(20px, 3svh, 48px); }
+  .hero h1 { font-size: clamp(2.6rem, min(6.3vw, 9svh), 5.4rem); }
+  .hero-act { margin-top: 18px; }
+  .stage { flex: 1; min-height: 0; margin-top: clamp(20px, 3.5svh, 48px); padding-bottom: 0; }
+  .stage > .shot:not(.stage-overlay) { height: calc(100% + 12px); }
+  .stage > .shot:not(.stage-overlay) img { height: 100%; object-fit: cover; object-position: top; }
+  .stage-overlay { bottom: 24px; }
+  .stage-overlay img { width: auto; max-width: 100%; max-height: 24svh; margin-left: auto; }
+
+  .privacy { min-height: 100svh; margin-top: 0; }
+  .pc, .net { display: flex; flex-direction: column; justify-content: center; padding-block: clamp(28px, 5svh, 96px); }
+  .pc h2 { font-size: clamp(3rem, min(8.2vw, 11.5svh), 7.2rem); }
+  .stays { margin-top: clamp(20px, 4svh, 64px); }
+  .stays li { padding-block: clamp(5px, 1svh, 11px); }
+  .net > ul > li { padding-block: clamp(8px, 1.6svh, 18px); }
+
+  .demo, .features { padding-top: 0; }
+  .demo, .show, .fair, .download, .faq, .rest { min-height: 100svh; padding-block: 32px; margin-top: 0; align-content: center; }
+  .demo { scroll-margin-top: 0; }
+  .fair, .show, .rest, .demo { display: flex; flex-direction: column; justify-content: center; }
+  .tabs { margin-top: 20px; }
+  .feature { align-content: center; min-height: calc(100svh - 320px); }
+  .feature .shot img { width: auto; max-width: 100%; max-height: calc(100svh - 310px); margin-inline: auto; }
+  .wins .pics { grid-template-columns: auto auto; justify-content: center; }
+  .rest .more { margin-top: clamp(16px, 3svh, 32px); }
+  .show > .quiet { margin-top: 18px; }
+  .faq { min-height: calc(100svh - 240px); align-content: center; }
+  .foot:is(main + *) { margin-top: 0; }
+}
+
+/* Screens cross-fade with the scroll: each part follows how far its whole screen has come in or gone,
+   so a fade lasts a screen's worth of scrolling. Without support everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :is(.privacy, .demo, .show, .rest, .fair, .download, .faq) { view-timeline: --screen block; }
+    :is(.pc > *, .net > *, .demo > *, .show > h2, .show > .tabs, .feature > *, .show > .quiet, .rest > *, .fair > *, .download > *) {
+      animation: rise linear both, leave-screen linear forwards;
+      animation-timeline: --screen, --screen;
+      animation-range: entry 10% entry 100%, exit 0% exit 85%;
+    }
+    /* What comes second follows a moment later. */
+    :is(.demo > iframe, .feature > .shot, .feature > .pics, .fair > .nos, .download > * + *) { animation-range: entry 35% entry 100%, exit 0% exit 85%; }
+    /* The last screen only fades in: nothing comes after it. */
+    .faq > * { animation: rise linear both; animation-timeline: --screen; animation-range: entry 10% entry 100%; }
+    .faq > div { animation-range: entry 35% entry 100%; }
+    :is(.hero h1, .hero-act, .stage) { animation: fade-back linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    @keyframes rise { from { opacity: 0; translate: 0 32px; } }
+    @keyframes leave-screen { to { opacity: 0; translate: 0 -24px; } }
+    @keyframes fade-back { to { opacity: 0; translate: 0 32px; } }
+  }
 }
