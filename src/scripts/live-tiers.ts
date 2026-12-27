@@ -2,6 +2,7 @@
 // Names and pictures are those on the page. If there is no answer, the page stays as it is.
 
 import { get, rank, statsPath, tooltip, type Kind, type Row } from "../lib/tiers.ts";
+import { itemDetails } from "./item-details.ts";
 
 const stats = document.querySelector<HTMLElement>(".stats[data-kind]");
 if (stats) {
@@ -24,6 +25,7 @@ if (stats) {
       stats.querySelector(".board")!.removeAttribute("hidden");
       for (const el of stats.querySelectorAll(".dated")) el.removeAttribute("hidden");
       stats.querySelector(".missing")?.remove();
+      if (kind === "items") itemDetails(stats, cards, ranks, rows);
     })
     .catch((error: unknown) => console.warn(`No current numbers: ${error}`));
 }

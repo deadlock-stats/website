@@ -7,7 +7,7 @@ export const DAYS = 14;
 
 export type Kind = "heroes" | "items";
 export type TierId = "S" | "A" | "B" | "C" | "D" | "F";
-export type Row = { hero_id?: number; item_id?: number; wins: number; matches: number };
+export type Row = { hero_id?: number; item_id?: number; wins: number; matches: number; bucket?: number; sold?: number | null; avg_buy_time_s?: number | null };
 export type Rank = { id: number; winRate: number; stat: string; matches: number; score: number; tier: TierId };
 
 type Rule = [TierId, number, string];
@@ -31,8 +31,11 @@ export function statsPath(kind: Kind): string {
   return kind === "heroes" ? `/v1/analytics/hero-stats?min_unix_timestamp=${since}` : `/v1/analytics/item-stats?min_unix_timestamp=${since}&min_matches=200`;
 }
 
+/** Every item split by the hero that bought it: one answer serves the details of every item. */
+export const itemHeroesPath = () => `${statsPath("items").replace("min_matches=200", "min_matches=20")}&bucket=hero`;
+
 /** Lower bound of the win rate, so few matches don't top the list by luck. */
-function wilsonLower({ wins, matches }: Row, z = 1.96): number {
+export function wilsonLower({ wins, matches }: Row, z = 1.96): number {
   const p = wins / matches;
   return (p + (z * z) / (2 * matches) - z * Math.sqrt((p * (1 - p) + (z * z) / (4 * matches)) / matches)) / (1 + (z * z) / matches);
 }
