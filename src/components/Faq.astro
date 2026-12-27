@@ -16,18 +16,18 @@ import Discord from "./Discord.astro";
     </details>
     <details>
       <summary>The players show up late, or not at all.</summary>
-      <p>Install the build loader. With it, the app reads both teams from the game's HUD. Without it, the app has to wait for the match's live broadcast, which starts later and is sometimes missing.</p>
+      <p>Install the in-game mod. With it, the app reads both teams from the game's HUD. Without it, the app has to wait for the match's live broadcast, which starts later and is sometimes missing.</p>
     </details>
     <details>
       <summary>I can't see the overlay.</summary>
       <p>It only shows while Deadlock is in front, and not in full screen: use borderless window mode. On Linux with Wayland, your desktop decides whether it may stay on top.</p>
     </details>
     <details>
-      <summary>How do I use a build without the build loader?</summary>
+      <summary>How do I use a build without the in-game mod?</summary>
       <p>Click "Copy build", then in the game: shop → Browse builds → Create new build → Paste → Save.</p>
     </details>
     <details>
-      <summary>What does the build loader do with my clipboard?</summary>
+      <summary>What does the in-game mod do with my clipboard?</summary>
       <p>Deadlock only accepts builds from the clipboard, so the app borrows it for a moment and then puts back what you had copied. On Linux it can only restore text, so it loads no build while an image or files are on the clipboard.</p>
     </details>
     <details>
@@ -36,7 +36,7 @@ import Discord from "./Discord.astro";
     </details>
     <details>
       <summary>A match is missing from my profile.</summary>
-      <p>deadlock-api.com can take up to a day to pick up a match. Until then, the app shows what it found in the game's log.</p>
+      <p>deadlock-api.com can take up to a day to pick up a match. With the in-game mod, it is in your list right after it ends, with K/D/A, souls and a first grade; items, places and the map replay follow. Without it, the app shows what it found in the game's log until then.</p>
     </details>
     <p>Something else? <a href={links.bug}>Report it on GitHub</a>.</p>
   </div>
