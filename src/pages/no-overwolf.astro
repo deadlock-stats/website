@@ -19,9 +19,9 @@ import { links } from "../site.ts";
   <h2>What it never does</h2>
   <p>It does not inject code or simulate input, and it does not read game memory during a match. The overlay is a normal window on top of the game.</p>
   <p>
-    After a match, on Windows, it reads one thing from Deadlock's memory: the match's download key, which
-    deadlock-api.com needs to load the match's details. It changes nothing there. "Fast match details" in Settings
-    turns this off.
+    After a match, on Windows, it searches Deadlock's memory for the match's server number and download key, which
+    deadlock-api.com needs to load the match's details. It keeps nothing else and changes nothing there.
+    "Fast match details" in Settings turns this off.
   </p>
 
   <h2>What it cannot do because of that</h2>
@@ -35,7 +35,8 @@ import { links } from "../site.ts";
   <p>
     After a match, the app sends its match ID to deadlock-api.com. On Windows, it also sends the match's server
     number and download key, so the details show up sooner. One switch in Settings, "Fast match details", turns all
-    of it off. It is on by default. There are no usage data, no crash reports and no Deadlock Stats server.
+    of it off. It is on by default, but stays off if you had turned match reports off. There are no usage data, no
+    crash reports and no Deadlock Stats server.
     The <a href="/#privacy">privacy section</a> lists every connection, and
     the <a href={links.repo}>source code</a> is open.
   </p>
