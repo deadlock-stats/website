@@ -30,10 +30,10 @@ const stays = [
         <label class="switch">
           <input type="checkbox" checked />
           <span class="knob" aria-hidden="true"></span>
-          <span>Send match IDs</span>
+          <span>Fast match details</span>
         </label>
-        <p class="when-on">After a match, so it shows up within minutes. The one thing the app reports.</p>
-        <p class="when-off">Nothing is reported. Without the in-game mod, a match can take up to a day.</p>
+        <p class="when-on">After a match, the app sends its match ID. On Windows, also the server number and the download key, read from Deadlock's memory. The key lets deadlock-api.com load the details sooner.</p>
+        <p class="when-off">None of this is read or sent. Items, places and the map replay often take hours, sometimes up to a day. Without the in-game mod, so does the result.</p>
         <p class="quiet">A demo. The real switch is in the app's Settings.</p>
       </li>
       <li class="wire">
@@ -52,9 +52,9 @@ const stays = [
     <details>
       <summary>What is in these requests?</summary>
       <p>
-        What the app wants to show: heroes, filters, a match or a player's account. As with any internet
-        request, the server also sees your IP address. deadlock-api.com is a community project, not run by
-        us or by Valve.
+        What the app wants to show: heroes, filters, a match or a player's account. After a match, also what
+        "Fast match details" sends. As with any internet request, the server also sees your IP address.
+        deadlock-api.com is a community project, not run by us or by Valve.
       </p>
       <p>No usage data and no crash reports are sent. You can <a href={links.repo}>check all of this in the code</a>.</p>
     </details>

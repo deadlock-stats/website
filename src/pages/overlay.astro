@@ -37,8 +37,10 @@ import Guide from "../components/Guide.astro";
 
   <h2>Is it safe to use?</h2>
   <p>
-    The overlay is a window of its own that lies on top of the game. It does not read game memory, inject code or
-    simulate input. Player stats come from deadlock-api.com, a community project.
+    The overlay is a window of its own that lies on top of the game. The app does not inject code or
+    simulate input, and it does not read game memory during a match. After a match, on Windows, it reads that match's
+    download key from Deadlock's memory. deadlock-api.com needs it to load the match's details. "Fast match details"
+    in Settings turns that off. Player stats come from deadlock-api.com, a community project.
     Read <a href="/no-overwolf">how the app works without Overwolf</a>.
   </p>
 </Guide>
