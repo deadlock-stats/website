@@ -14,7 +14,7 @@ interface Props {
   data?: object;
   /** The start page alone loads a script, /snap.js, from this site. */
   snap?: boolean;
-  /** The stats pages load a script from this site, which asks deadlock-api.com for numbers. */
+  /** The stats pages load a script from this site, which asks deadlock-api.com for numbers and shows Steam's pictures of players. */
   live?: boolean;
 }
 
@@ -23,8 +23,9 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, 
 const image = new URL("/preview.png", Astro.site);
 
 // The browser itself refuses every script but this site's own on the start and stats pages, and any
-// other server, except that the stats pages may ask deadlock-api.com.
-const csp = `default-src 'none'; ${snap || live ? "script-src 'self'; " : ""}${live ? "connect-src 'self' https://api.deadlock-api.com; " : ""}img-src 'self' data:; style-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'`;
+// other server, except that the stats pages may ask deadlock-api.com and show the pictures of players
+// from Steam's one server for them.
+const csp = `default-src 'none'; ${snap || live ? "script-src 'self'; " : ""}${live ? "connect-src 'self' https://api.deadlock-api.com; " : ""}img-src 'self' data:${live ? " https://avatars.steamstatic.com" : ""}; style-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'`;
 ---
 
 <!doctype html>

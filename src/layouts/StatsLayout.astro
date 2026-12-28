@@ -1,0 +1,36 @@
+---
+// What the stats pages share: the way between them and the search. Each page brings one script of its
+// own, which starts the search too.
+import Finder from "../components/Finder.astro";
+import Layout from "./Layout.astro";
+import "../styles/stats.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page puts the search somewhere else itself. */
+  ownSearch?: boolean;
+}
+const { title, description, ownSearch = false } = Astro.props;
+
+const sections = [
+  ["/stats", "Overview"],
+  ["/stats/profile", "Profile"],
+  ["/stats/heroes", "Heroes"],
+  ["/stats/items", "Items"],
+  ["/stats/leaderboard", "Leaderboard"],
+];
+const path = Astro.url.pathname.replace(/(\.html)?\/?$/, "");
+---
+
+<Layout title={title} description={description} live>
+  <div class="stats wrap">
+    <div class="stats-top">
+      <nav class="sub" aria-label="Stats">
+        {sections.map(([href, name]) => <a class="btn" href={href} aria-current={path === href ? "page" : undefined}>{name}</a>)}
+      </nav>
+      {!ownSearch && <Finder />}
+    </div>
+    <slot />
+  </div>
+</Layout>

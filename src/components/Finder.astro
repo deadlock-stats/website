@@ -1,0 +1,25 @@
+---
+// The search for heroes, items and players. src/scripts/finder.ts fills the list.
+---
+
+<div class="finder" role="search">
+  <input
+    type="text"
+    role="combobox"
+    aria-label="Search heroes, items and players"
+    aria-autocomplete="list"
+    aria-expanded="false"
+    aria-controls="finder-list"
+    autocomplete="off"
+    autocapitalize="none"
+    spellcheck="false"
+    maxlength="200"
+    placeholder="Hero, item or player"
+    title="Also takes a Steam ID or a profile link"
+  />
+  <kbd aria-hidden="true">Ctrl K</kbd>
+  <div class="finder-pop" hidden>
+    <div id="finder-list" role="listbox" aria-label="Results"></div>
+    <p class="finder-note" role="status"></p>
+  </div>
+</div>

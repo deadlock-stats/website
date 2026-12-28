@@ -55,10 +55,17 @@ test("no page takes files from another server or runs a script but its own", () 
     const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
     // One script of this site on the start page: it sets where the page snaps.
     let own = page === "index.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
-    // And one on the stats pages, which may ask deadlock-api.com alone.
+    // And one on the stats pages, which may ask deadlock-api.com alone and show Steam's pictures of players.
     const live = page === "stats.html" || page.startsWith("stats/");
     if (live) own = own.replace(/<script type="module" src="\/_astro\/[^"]+\.js"><\/script>/, "");
     assert.equal(/connect-src 'self' https:\/\/api\.deadlock-api\.com;/.test(html), live, page);
+    const images = html.match(/img-src ([^;"]*)/)[1].replaceAll("&#39;", "'");
+    assert.equal(images, live ? "'self' data: https://avatars.steamstatic.com" : "'self' data:", page);
+    // No other server anywhere in the policy.
+    const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)[1];
+    assert.deepEqual(policy.match(/https?:\/\/[^\s;]+/g) ?? [], live ? ["https://api.deadlock-api.com", "https://avatars.steamstatic.com"] : [], page);
+    assert.doesNotMatch(policy, /unsafe|\*/, page);
+    assert.doesNotMatch(html, /<[^>]+\sstyle=/i, page);
     assert.doesNotMatch(own, /<script\b/i, page);
     for (const [tag] of html.matchAll(/<iframe\b[^>]*>/gi)) assert.match(tag, / src="\/demo\/index\.html"/, page);
     for (const [tag] of html.matchAll(/<(?:img|source|link)\b[^>]*>/gi)) {
@@ -68,6 +75,36 @@ test("no page takes files from another server or runs a script but its own", () 
   }
   for (const file of readdirSync(new URL("../dist/_astro/", import.meta.url)).filter((f) => f.endsWith(".css"))) {
     assert.doesNotMatch(dist(`_astro/${file}`), /url\(["']?(?:https?:)?\/\/|@import/i);
+  }
+});
+
+const stats = ["stats", "stats/profile", "stats/heroes", "stats/items", "stats/leaderboard"];
+
+test("the stats pages link to each other, each marks itself, and none sends anyone to the app instead", () => {
+  for (const page of stats) {
+    const html = dist(`${page}.html`);
+    const nav = html.match(/<nav class="sub"[^>]*>(.*?)<\/nav>/s)[1];
+    assert.deepEqual([...nav.matchAll(/href="\/([^"]+)"/g)].map((m) => m[1]), stats);
+    assert.deepEqual([...nav.matchAll(/href="\/([^"]+)" aria-current="page"/g)].map((m) => m[1]), [page]);
+    assert.equal(html.match(/role="combobox"/g)?.length, 1, `${page}: one search`);
+  }
+  for (const page of pages) assert.doesNotMatch(dist(page), /For other ranks, matchups, builds and your own profile/, page);
+});
+
+test("the scripts of the stats pages ask nobody else, store nothing and use none of the forbidden addresses", () => {
+  const scripts = readdirSync(new URL("../dist/_astro/", import.meta.url)).filter((f) => f.endsWith(".js"));
+  assert.ok(scripts.length > 0);
+  for (const file of scripts) {
+    const code = dist(`_astro/${file}`);
+    const hosts = new Set((code.match(/https?:\/\/[a-z0-9.-]+/g) ?? []).filter((x) => x !== "http://www.w3.org"));
+    for (const host of hosts) assert.ok(["https://api.deadlock-api.com", "https://avatars.steamstatic.com"].includes(host), `${file}: ${host}`);
+    assert.doesNotMatch(code, /force_refetch|refresh=true|\/v1\/sql|demo\/live|api_key|innerHTML|localStorage|sessionStorage|document\.cookie|no-store/i, file);
+  }
+});
+
+test("the copies of the build name no player", { skip: !existsSync(new URL("../dist/stats/names.json", import.meta.url)) }, () => {
+  for (const file of readdirSync(new URL("../dist/stats/", import.meta.url), { recursive: true }).map(String).filter((f) => f.endsWith(".json"))) {
+    assert.doesNotMatch(dist(`stats/${file.replaceAll("\\", "/")}`), /account_id|personaname|steamstatic/, file);
   }
 });
 

@@ -1,13 +1,15 @@
 // The tier rules, the same as the app's: the last 14 days, all ranks. Used twice: when the site is
 // built, and in the visitor's browser, which asks deadlock-api.com for the current numbers.
 
-export const API = "https://api.deadlock-api.com";
-const DAY = 24 * 3600;
+import { daysAgo, get, query } from "./api.ts";
+import { wilsonLower } from "./wilson.ts";
+
 export const DAYS = 14;
 
 export type Kind = "heroes" | "items";
 export type TierId = "S" | "A" | "B" | "C" | "D" | "F";
-export type Row = { hero_id?: number; item_id?: number; wins: number; matches: number; bucket?: number; sold?: number | null; avg_buy_time_s?: number | null };
+/** What is kept of an answer; `id` is the hero's or the item's. */
+export type Row = { id: number; wins: number; matches: number; sold: number | null; boughtAt: number | null };
 export type Rank = { id: number; winRate: number; stat: string; matches: number; score: number; tier: TierId };
 
 type Rule = [TierId, number, string];
@@ -20,42 +22,44 @@ export const percent = (rate: number) => `${(rate * 100).toFixed(1)}%`;
 
 export const tooltip = (name: string, { winRate, matches }: Rank) => `${name}: ${percent(winRate)} win rate, ${matches.toLocaleString("en-US")} matches`;
 
-export async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${API}${path}`);
-  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
-  return res.json() as Promise<T>;
-}
+type Answer = { hero_id?: number; item_id?: number; wins: number; matches: number; bucket?: number; sold?: number | null; avg_buy_time_s?: number | null };
 
-export function statsPath(kind: Kind): string {
-  const since = (Math.floor(Date.now() / 1000 / DAY) - DAYS) * DAY;
-  return kind === "heroes" ? `/v1/analytics/hero-stats?min_unix_timestamp=${since}` : `/v1/analytics/item-stats?min_unix_timestamp=${since}&min_matches=200`;
-}
+/** Where the numbers of the tier lists come from, and what is kept of them. */
+export const stats = (kind: Kind) => ({
+  path: kind === "heroes" ? `/v1/analytics/hero-stats${query({ min_unix_timestamp: daysAgo(DAYS) })}` : `/v1/analytics/item-stats${query({ min_unix_timestamp: daysAgo(DAYS), min_matches: 200 })}`,
+  pick: (answer: Answer[]) => answer.map((r): Row => ({ id: r.hero_id ?? r.item_id ?? 0, wins: r.wins, matches: r.matches, sold: r.sold ?? null, boughtAt: r.avg_buy_time_s ?? null })),
+});
+
+export const liveRows = (kind: Kind, signal?: AbortSignal): Promise<Row[]> => {
+  const { path, pick } = stats(kind);
+  return get<Row[]>(path, { signal, pick });
+};
 
 /** Every item split by the hero that bought it: one answer serves the details of every item. */
-export const itemHeroesPath = () => `${statsPath("items").replace("min_matches=200", "min_matches=20")}&bucket=hero`;
+export const itemHeroes = () => ({
+  path: `/v1/analytics/item-stats${query({ min_unix_timestamp: daysAgo(DAYS), min_matches: 20, bucket: "hero" })}`,
+  pick: (answer: Answer[]) => answer.map((r): Split["rows"][number] => [r.item_id!, r.bucket!, r.wins, r.matches]),
+});
 
 /** Who buys what: `[item, hero, wins, buys]`, and how many matches each hero played. */
 export type Split = { rows: [number, number, number, number][]; games: [number, number][] };
 
-export async function itemSplit(): Promise<Split> {
-  const [items, heroes] = await Promise.all([get<Row[]>(itemHeroesPath()), get<Row[]>(statsPath("heroes"))]);
-  return {
-    rows: items.map((r) => [r.item_id!, r.bucket!, r.wins, r.matches]),
-    games: heroes.map((r) => [r.hero_id!, r.matches]),
-  };
-}
-
-/** Lower bound of the win rate, so few matches don't top the list by luck. */
-export function wilsonLower({ wins, matches }: Row, z = 1.96): number {
-  const p = wins / matches;
-  return (p + (z * z) / (2 * matches) - z * Math.sqrt((p * (1 - p) + (z * z) / (4 * matches)) / matches)) / (1 + (z * z) / matches);
+export async function itemSplit(signal?: AbortSignal): Promise<Split> {
+  const { path, pick } = itemHeroes();
+  const [rows, heroes] = await Promise.all([get<Split["rows"]>(path, { signal, pick }), liveRows("heroes", signal)]);
+  return { rows, games: heroes.map((r) => [r.id, r.matches]) };
 }
 
 const tierOf = (kind: Kind, score: number) => TIERS[kind].find(([, min]) => score >= min)?.[0] ?? "F";
 
+/** Players in a match: every one of them picked a hero. */
+const PLAYERS = 12;
+/** How many matches the numbers of all heroes come from. */
+export const matchesIn = (rows: { matches: number }[]): number => rows.reduce((sum, r) => sum + r.matches, 0) / PLAYERS;
+
 /** Best first. `prices` holds every hero or item the page can show; a hero's price is 0. */
 export function rank(kind: Kind, rows: Row[], prices: Map<number, number>): Rank[] {
-  const known = rows.map((row) => ({ ...row, id: (kind === "heroes" ? row.hero_id : row.item_id) ?? 0 })).filter((r) => prices.has(r.id) && r.matches > 0);
+  const known = rows.filter((r) => prices.has(r.id) && r.matches > 0);
   // Wins and matches of all items that cost the same.
   const usual = new Map<number, { wins: number; matches: number }>();
   for (const r of known) {
@@ -67,7 +71,7 @@ export function rank(kind: Kind, rows: Row[], prices: Map<number, number>): Rank
     .map((r): Rank => {
       const winRate = r.wins / r.matches;
       const same = usual.get(prices.get(r.id)!)!;
-      const score = kind === "heroes" ? wilsonLower(r) : winRate - same.wins / same.matches;
+      const score = kind === "heroes" ? wilsonLower(r.wins, r.matches) : winRate - same.wins / same.matches;
       const stat = kind === "heroes" ? percent(winRate) : `${score >= 0 ? "+" : "−"}${Math.abs(score * 100).toFixed(1)}`;
       return { id: r.id, winRate, stat, matches: r.matches, score, tier: tierOf(kind, score) };
     })
