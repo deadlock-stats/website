@@ -1,31 +1,59 @@
-// Replaces the numbers of the day of the build with the current ones from deadlock-api.com.
-// Names and pictures are those on the page. If there is no answer, the page stays as it is.
+// Replaces the numbers of the day of the build with the current ones from deadlock-api.com, and opens
+// the box with the details. If there is no answer, the page stays as it is.
 
-import { get, rank, statsPath, tooltip, type Kind, type Row } from "../lib/tiers.ts";
+import "./finder.ts";
+import { loadNames } from "../lib/names.ts";
+import { liveRows, rank, tooltip, type Kind, type Rank, type Row } from "../lib/tiers.ts";
+import { detailBox } from "./box.ts";
+import { heroDetails } from "./hero-details.ts";
 import { itemDetails } from "./item-details.ts";
 
-const stats = document.querySelector<HTMLElement>(".stats[data-kind]");
-if (stats) {
-  const kind = stats.dataset["kind"] as Kind;
-  const cards = new Map([...stats.querySelectorAll<HTMLLIElement>("li[data-id]")].map((li) => [Number(li.dataset["id"]), li]));
+/** `live` is false for the numbers of the day of the build. */
+export type Numbers = { rows: Row[]; ranks: Rank[]; live: boolean };
+
+const tiers = document.querySelector<HTMLElement>(".tiers");
+if (tiers) {
+  const kind = tiers.dataset["kind"] as Kind;
+  const cards = new Map([...tiers.querySelectorAll<HTMLLIElement>("li[data-id]")].map((li) => [Number(li.dataset["id"]), li]));
   const prices = new Map([...cards].map(([id, li]) => [id, Number(li.dataset["price"])]));
-  get<Row[]>(statsPath(kind))
-    .then((rows) => {
+
+  const built = (): Numbers => {
+    const optional = (value: string | undefined) => (value ? Number(value) : null);
+    const rows = [...cards].flatMap(([id, { dataset: d }]): Row[] => (d["matches"] ? [{ id, wins: Number(d["wins"]), matches: Number(d["matches"]), sold: optional(d["sold"]), boughtAt: optional(d["bought"]) }] : []));
+    return { rows, ranks: rank(kind, rows, prices), live: false };
+  };
+
+  const current: Promise<Numbers> = liveRows(kind)
+    .then((rows): Numbers => {
       const ranks = rank(kind, rows, prices);
-      if (!ranks.length) return;
+      if (!ranks.length) return built();
       // Everyone back to the unranked, then each to their tier, best first.
-      stats.querySelector(".unranked")!.append(...cards.values());
+      tiers.querySelector(".unranked")!.append(...cards.values());
       for (const r of ranks) {
         const li = cards.get(r.id)!;
         li.querySelector("b")!.textContent = r.stat;
         li.title = tooltip(li.querySelector("span")!.textContent, r);
-        stats.querySelector(`.row-${r.tier} ul`)!.append(li);
+        tiers.querySelector(`.row-${r.tier} ul`)!.append(li);
       }
-      stats.querySelector(".updated")!.textContent = "updated just now";
-      stats.querySelector(".board")!.removeAttribute("hidden");
-      for (const el of stats.querySelectorAll(".dated")) el.removeAttribute("hidden");
-      stats.querySelector(".missing")?.remove();
-      if (kind === "items") itemDetails(stats, cards, ranks, rows);
+      document.querySelector(".updated")!.textContent = "updated just now";
+      tiers.querySelector(".board")!.removeAttribute("hidden");
+      for (const el of document.querySelectorAll(".dated")) el.removeAttribute("hidden");
+      document.querySelector(".missing")?.remove();
+      return { rows, ranks, live: true };
     })
-    .catch((error: unknown) => console.warn(`No current numbers: ${error}`));
+    .catch((error: unknown) => {
+      console.warn(`No current numbers: ${error}`);
+      return built();
+    });
+
+  void loadNames().then((names) => {
+    if (!names) return;
+    if (kind === "heroes") {
+      const { show, gone } = heroDetails(names, current);
+      detailBox((slug) => names.heroes.find((x) => x.slug === slug), show, gone);
+    } else {
+      const { show, gone } = itemDetails(names, current);
+      detailBox((slug) => names.items.find((x) => x.slug === slug), show, gone);
+    }
+  });
 }

@@ -5,6 +5,7 @@ import Layout from "../layouts/Layout.astro";
 
 const cloudflare = "https://www.cloudflare.com/privacypolicy/";
 const decision = "https://eur-lex.europa.eu/eli/dec_impl/2023/1795/oj";
+const valve = "https://store.steampowered.com/privacy_agreement/english/";
 const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Laender-node.html";
 ---
 
@@ -13,8 +14,8 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
     <h1>Privacy policy</h1>
     <p>
       This privacy policy explains which personal data is processed when you visit this website. In short: there
-      are no cookies, no analytics and no tracking. Only the tier list pages ask another server, deadlock-api.com,
-      for current numbers.
+      are no cookies, no analytics and no tracking. Only the stats pages ask other servers: deadlock-api.com for
+      the numbers, and Steam for the profile pictures of players.
     </p>
     <p>
       It covers the website only. What the app keeps on your PC and which connections it makes is described in
@@ -44,39 +45,65 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
       website cannot be delivered to you without an IP address.
     </p>
 
-    <h2>3. Tier lists: requests to deadlock-api.com</h2>
+    <h2>3. Stats: requests to deadlock-api.com</h2>
     <p>
-      When you open one of the tier list pages under <a href="/stats">Stats</a>, your browser requests the current
-      hero or item numbers from api.deadlock-api.com. That server thereby receives your IP address, the time of the
-      request and information about your browser and operating system. No cookies and no address of the page you
-      are on are sent. deadlock-api.com is a community project, not run by me.
+      When you open one of the pages under <a href="/stats">Stats</a>, your browser requests current numbers from
+      api.deadlock-api.com. That server thereby receives your IP address, the time of the request and information
+      about your browser and operating system. No cookies and no address of the page you are on are sent.
+      deadlock-api.com is a community project, not run by me.
+    </p>
+    <p>
+      If you search for a player, it also receives the name you searched for, once you press Enter or click the
+      search; not while you type. If you open a profile, it receives the account ID of that player, and on the
+      profile and the leaderboard the IDs of the players listed there. Neither goes to the web server of this
+      website: the account ID in the address of a profile stands behind a # and stays in your browser.
+    </p>
+    <p>
+      Profiles and the leaderboard show what deadlock-api.com publishes about Steam accounts: name, picture, rank
+      and matches. Your browser loads this when you open the page and works out the grade itself. This website
+      does not store it.
     </p>
     <p>
       The legal basis is Art. 6 (1) (f) GDPR; my legitimate interest lies in showing current numbers.
     </p>
 
-    <h2>4. No cookies, no analytics, no tracking</h2>
+    <h2>4. Stats: profile pictures from Steam</h2>
     <p>
-      This website does not set any cookies, stores nothing in your browser and does not use analytics or tracking
-      tools, advertising or social media plugins. Fonts and images are served directly from this website. Consent
-      under § 25 TDDDG is therefore not required.
+      The profile pictures of players in the search, on profiles, on the leaderboard and on the overview of the
+      stats are loaded by your browser directly from avatars.steamstatic.com, a server of Steam. Steam is run by
+      Valve Corporation, P.O. Box 1688, Bellevue, WA 98009, USA. That server thereby receives your IP address, the
+      time of the request, the requested picture and information about your browser and operating system. The
+      address of the page you are on is not sent.
+    </p>
+    <p>
+      The legal basis is Art. 6 (1) (f) GDPR; my legitimate interest lies in making players recognizable. Data may
+      be transferred to the USA in the process. Valve is certified under the EU-U.S. Data Privacy Framework, for
+      which an <a href={decision}>adequacy decision of the European Commission</a> exists (Art. 45 GDPR). For
+      details, see <a href={valve}>Valve's privacy policy</a>.
     </p>
 
-    <h2>5. Contact by email</h2>
+    <h2>5. No cookies, no analytics, no tracking</h2>
+    <p>
+      This website does not set any cookies, stores nothing in your browser and does not use analytics or tracking
+      tools, advertising or social media plugins. Fonts and images are served directly from this website, except
+      for the profile pictures of players described above. Consent under § 25 TDDDG is therefore not required.
+    </p>
+
+    <h2>6. Contact by email</h2>
     <p>
       If you write to me, I process your email address and your message in order to reply. The legal basis is
       Art. 6 (1) (f) GDPR; my legitimate interest lies in answering you. I delete the message once it is no longer
       needed and no legal obligation requires keeping it.
     </p>
 
-    <h2>6. Links to other websites</h2>
+    <h2>7. Links to other websites</h2>
     <p>
       This website contains links to other websites, for example GitHub, Discord and deadlock-api.com. Only when you click
       such a link does your browser connect to the respective website; from then on, the privacy policy of that
       provider applies.
     </p>
 
-    <h2>7. Your rights</h2>
+    <h2>8. Your rights</h2>
     <p>
       You have the right of access (Art. 15 GDPR), rectification (Art. 16 GDPR), erasure (Art. 17 GDPR),
       restriction of processing (Art. 18 GDPR) and data portability (Art. 20 GDPR). To exercise these rights,
@@ -88,11 +115,17 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
     </p>
     <p>
       You can lodge a complaint with a data protection supervisory authority (Art. 77 GDPR), for example the one of
-      your federal state. Here is a <a href={authorities}>list of the German authorities</a>. There is no automated
-      decision-making or profiling.
+      your federal state. Here is a <a href={authorities}>list of the German authorities</a>.
+    </p>
+    <p>
+      There is no automated decision-making. The stats do rate how players play, which can count as profiling:
+      when you open a profile, your browser compares that player's latest 6v6 matches, up to 50 for the overall
+      grade, with the usual numbers of players of the same rank. It looks at fighting, aim, objectives, farming,
+      laning and survival. This gives the grades from S+ to D and the scores on the profile. This website does not
+      store them and does not base any decisions about anyone on them.
     </p>
 
-    <h2>8. Changes</h2>
+    <h2>9. Changes</h2>
     <p>
       I will update this privacy policy whenever the website changes in a way that affects the processing of
       personal data.

@@ -1,119 +1,78 @@
-// What the app shows about an item: its numbers, and on which heroes it is bought and wins.
+// What the box shows about an item: its numbers, and on which heroes it is bought and wins.
 
-import { itemSplit, percent, wilsonLower, type Rank, type Row, type Split } from "../lib/tiers.ts";
+import { liveOrCopy } from "../lib/copies.ts";
+import { compact, count, duration, percent } from "../lib/format.ts";
+import type { Item, Names } from "../lib/names.ts";
+import { itemSplit, type Split } from "../lib/tiers.ts";
+import { wilsonLower } from "../lib/wilson.ts";
+import { copied, empty, failed, h, icon, paint, skeleton } from "./dom.ts";
+import type { Numbers } from "./live-tiers.ts";
+import { createStore } from "./store.ts";
 
-const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+export function itemDetails(names: Names, current: Promise<Numbers>) {
+  const heroes = new Map(names.heroes.map((hero) => [hero.id, hero]));
+  let shown: { item: Item; body: HTMLElement } | null = null;
+  const store = createStore(draw);
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", className = ""): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  node.className = className;
-  return node;
-}
+  function draw(): void {
+    if (!shown) return;
+    const { item, body } = shown;
+    const numbers = store.use("numbers", () => current).data;
+    if (!numbers) return paint(body, skeleton(4, 26));
+    const rank = numbers.ranks.find((r) => r.id === item.id);
+    const row = numbers.rows.find((r) => r.id === item.id);
+    if (!rank || !row) return paint(body, empty("Not enough matches in the last 14 days."));
+    // Large answers, so they are asked for with the first item someone opens, not with the page.
+    const split = store.use("split", (signal) => liveOrCopy(() => itemSplit(signal), "/stats/item-heroes.json", (kept: Split & { at: number }) => kept));
 
-export function itemDetails(stats: HTMLElement, cards: Map<number, HTMLLIElement>, ranks: Rank[], rows: Row[]): void {
-  const panel = stats.querySelector<HTMLElement>("#item")!;
-  const part = (selector: string) => panel.querySelector<HTMLElement>(selector)!;
-  const buyers = new Map([...stats.querySelectorAll<HTMLLIElement>(".buyers li")].map((li) => [Number(li.dataset["hero"]), li]));
-
-  // Asked for with the first item someone opens, not with the page: they are large answers.
-  let own: Promise<Split | null> | null = null;
-  let live: Promise<Split> | null = null;
-  const load = () =>
-    (live ??= itemSplit().catch((error: unknown) => {
-      live = null;
-      throw error;
-    }));
-
-  let shown = 0;
-
-  function open(id: number, rank: Rank) {
-    shown = id;
-    const li = cards.get(id)!;
-    const row = rows.find((r) => r.item_id === id)!;
-    const { cost, slot } = li.dataset;
-    part("#item-title").textContent = li.querySelector("span")!.textContent;
-    part(".item-price").textContent = [cost && `${Number(cost).toLocaleString("en-US")} souls`, slot].filter(Boolean).join(" · ");
-    part(".item-art").replaceChildren(li.querySelector("img")!.cloneNode());
-
-    const list = part("dl");
-    list.replaceChildren();
-    const fact = (name: string, value: string) => {
-      const dd = el("dd", value);
-      list.append(el("dt", name), dd);
-      return dd;
-    };
-    fact("Win rate", `${percent(rank.winRate)} (${rank.stat} vs. same price)`);
-    const bought = fact("Bought in", `${compact(rank.matches)} buys`);
-    if (row.avg_buy_time_s != null) fact("Bought at", `~${clock(row.avg_buy_time_s)} on average`);
-    if (row.sold != null) fact("Sold again", `${Math.round((row.sold / row.matches) * 100)}% of buys`);
-
-    const heroes = part(".item-heroes");
-    heroes.replaceChildren(el("p", "Loading heroes…", "quiet"));
-    panel.showPopover();
-    panel.scrollTop = 0;
-
-    let current = false;
-    const copy = (own ??= fetch("/stats/item-heroes.json")
-      .then((res) => res.json() as Promise<Split | null>)
-      .catch(() => null));
-    const show = ({ rows: itemRows, games: heroGames }: Split) => {
-        // Every player of every match once: the base for "bought in x% of games".
-        const games = heroGames.reduce((sum, [, matches]) => sum + matches, 0);
-        if (games) bought.textContent = `${percent(rank.matches / games)} of games · ${compact(rank.matches)} buys`;
-        const played = new Map(heroGames);
-        const by = itemRows
-          .filter(([item, hero, , matches]) => item === id && matches > 0 && buyers.has(hero))
-          .map(([, hero, wins, matches]) => ({
-            hero: buyers.get(hero)!,
-            matches,
-            winRate: wins / matches,
-            score: wilsonLower({ wins, matches }),
-            share: matches / (played.get(hero) || matches),
-          }));
-        if (!by.length) return heroes.replaceChildren(el("p", "Not enough buys.", "quiet"));
-        // Small samples say little about a hero: rank only heroes with enough buys.
-        const reliable = by.filter((r) => r.matches >= Math.max(50, Math.round(rank.matches / 400)));
-        const group = (title: string, list: typeof by, value: (r: (typeof by)[number]) => string) => {
-          const ul = el("ul");
-          for (const r of list) {
-            const line = r.hero.cloneNode(true) as HTMLLIElement;
-            line.append(el("b", value(r)), el("small", compact(r.matches)));
-            ul.append(line);
-          }
-          return [el("h3", title), ul];
-        };
-        heroes.replaceChildren(
-          ...group("Bought most by", [...by].sort((a, b) => b.share - a.share).slice(0, 6), (r) => `${(r.share * 100).toFixed(r.share < 0.01 ? 1 : 0)}%`),
-          ...group("Wins most on", [...reliable].sort((a, b) => b.score - a.score).slice(0, 5), (r) => percent(r.winRate)),
-          ...group("Wins least on", [...reliable].sort((a, b) => a.winRate - b.winRate).slice(0, 5), (r) => percent(r.winRate)),
-        );
-    };
-
-    // The site's own copy shows at once; the current numbers replace it when they arrive.
-    void copy.then((split) => {
-      if (split && shown === id && !current) show(split);
-    });
-    load()
-      .then((split) => {
-        current = true;
-        if (shown === id) show(split);
-      })
-      .catch(async (error: unknown) => {
-        console.warn(`No current hero split: ${error}`);
-        if (!(await copy) && shown === id) heroes.replaceChildren(el("p", "The heroes could not be loaded.", "quiet"));
-      });
+    // Every player of every match once: the base for "bought in x% of games".
+    const games = split.data?.data.games.reduce((sum, [, matches]) => sum + matches, 0);
+    const fact = (name: string, value: string) => [h("dt", {}, name), h("dd", {}, value)];
+    const facts = h(
+      "dl",
+      {},
+      ...fact("Win rate", `${percent(rank.winRate)} (${rank.stat} vs. same price)`),
+      ...fact("Bought in", `${games ? `${percent(rank.matches / games)} of games · ` : ""}${compact(rank.matches)} buys`),
+      ...(row.boughtAt != null ? fact("Bought at", `~${duration(row.boughtAt)} on average`) : []),
+      ...(row.sold != null ? fact("Sold again", `${Math.round((row.sold / row.matches) * 100)}% of buys`) : []),
+    );
+    paint(
+      body,
+      facts,
+      copied(split.data?.at ?? (numbers.live ? null : names.at)),
+      split.error ? failed("The heroes", split.error, store.retry) : split.data ? buyers(item.id, rank.matches, split.data.data) : skeleton(8, 28),
+    );
   }
 
-  for (const r of ranks) {
-    const li = cards.get(r.id)!;
-    const button = el("button", "", "pick");
-    button.type = "button";
-    button.setAttribute("aria-haspopup", "dialog");
-    button.append(...li.childNodes);
-    button.addEventListener("click", () => open(r.id, r));
-    li.append(button);
+  function buyers(id: number, buys: number, { rows, games }: Split): HTMLElement {
+    const played = new Map(games);
+    const by = rows
+      .filter(([item, hero, , matches]) => item === id && matches > 0 && heroes.has(hero))
+      .map(([, hero, wins, matches]) => ({ hero: heroes.get(hero)!, matches, winRate: wins / matches, score: wilsonLower(wins, matches), share: matches / (played.get(hero) || matches) }));
+    if (!by.length) return empty("Not enough buys.");
+    // Small samples say little about a hero: rank only heroes with enough buys.
+    const reliable = by.filter((r) => r.matches >= Math.max(50, Math.round(buys / 400)));
+    const group = (title: string, list: typeof by, value: (r: (typeof by)[number]) => string) =>
+      h("section", {}, h("h3", {}, title), h("ul", { class: "lines" }, ...list.map((r) => h("li", {}, icon(r.hero.icon, 28), h("span", { class: "cut" }, r.hero.name), h("b", {}, value(r)), h("small", { title: `${count(r.matches)} buys` }, compact(r.matches))))));
+    return h(
+      "div",
+      { class: "thirds" },
+      group("Bought most by", [...by].sort((a, b) => b.share - a.share).slice(0, 6), (r) => percent(r.share, r.share < 0.01 ? 1 : 0)),
+      group("Wins most on", [...reliable].sort((a, b) => b.score - a.score).slice(0, 5), (r) => percent(r.winRate)),
+      group("Wins least on", [...reliable].sort((a, b) => a.winRate - b.winRate).slice(0, 5), (r) => percent(r.winRate)),
+    );
   }
-  stats.querySelector(".hint")?.removeAttribute("hidden");
+
+  return {
+    show(item: Item, body: HTMLElement, line: HTMLElement): void {
+      shown = { item, body };
+      line.textContent = [item.cost && `${count(item.cost)} souls`, item.slot].filter(Boolean).join(" · ");
+      paint(body, skeleton(4, 26));
+      store.refresh();
+    },
+    gone(): void {
+      shown = null;
+      store.refresh();
+    },
+  };
 }
