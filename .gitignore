@@ -7,3 +7,6 @@ public/demo/
 .env.*
 !.env.example
 *.log
+
+# Local notes, such as the ledger of code-cleanup
+.local/
