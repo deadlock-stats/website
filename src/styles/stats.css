@@ -189,6 +189,8 @@ html:has(.box[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .rank-points { display: grid; gap: 3px; margin-top: 4px; }
 .fill { width: 130px; height: 5px; background: linear-gradient(var(--gold) 0 0) 0 / var(--share) 100% no-repeat var(--panel-3); }
 .grade { font: 750 1.2rem/1 var(--display); }
+/* In a column the letters stand below each other, with room for the sign, and level with the smaller text beside them. */
+.table .grade { display: inline-block; width: 1.05em; text-align: left; vertical-align: -0.12em; }
 .grade-S, .grade-mark .grade-S { color: var(--gold-hover); }
 .grade-A, .grade-mark .grade-A { color: var(--good); }
 .grade-C { color: var(--muted); }
