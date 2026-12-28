@@ -1,25 +1,38 @@
-// The start page settles on a section once 60% of the next one shows. CSS cannot set that point:
-// the browser picks its own. Without this file the CSS snapping in global.css stays in charge.
-const SHOWING = 0.6;
+// The start page settles on a section once this many pixels of the next one show. CSS cannot set that
+// point: the browser picks its own. Without this file the CSS snapping in global.css stays in charge.
+// One notch of a mouse wheel is about 100 pixels: a single one, by accident, does not snap.
+const SHOWING = 150;
+// How long the page has to be still before it settles, in milliseconds. In a long scroll the wheel stops
+// briefly between two turns, so that takes longer.
+const PAUSE = 120;
+const LONG_PAUSE = 500;
 const screens = matchMedia("(min-width: 900px) and (min-height: 640px)");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const sections = [...document.querySelectorAll(".hero, .privacy, .demo, .features, .rest, .fair, .download, .faq")];
-let rest = scrollY;
+let last = scrollY;
+let down = true;
 let timer;
+// While the page settles: where it goes, and how far the wheel was turned meanwhile.
+let target = null;
+let turned = 0;
+let long = false;
 
 function settle() {
-  const down = scrollY > rest;
-  const moved = scrollY !== rest;
-  rest = scrollY;
-  if (!screens.matches || !moved) return;
+  target = null;
+  long = false;
+  if (!screens.matches) return;
   const view = innerHeight;
   for (const [i, section] of sections.entries()) {
     const { top, bottom, height } = section.getBoundingClientRect();
     // Going down, the next section comes in from below. Going up, the one before comes in from above.
-    const due = down ? top > 1 && top <= view * (1 - SHOWING) : bottom >= view * SHOWING && bottom < view - 1;
+    const due = down ? top > 1 && top <= view - SHOWING : bottom >= SHOWING && bottom < view - 1;
     if (!due) continue;
     // The first screen starts at the very top of the page, the header included.
     const to = i === 0 ? 0 : scrollY + (down || height <= view ? top : bottom - view);
+    // The last section can start lower than the page scrolls.
+    if (Math.abs(Math.min(to, document.documentElement.scrollHeight - view) - scrollY) < 1) return;
+    target = to;
+    turned = 0;
     scrollTo({ top: to, behavior: calm.matches ? "instant" : "smooth" });
     return;
   }
@@ -30,8 +43,22 @@ const takeOver = () => (document.documentElement.style.scrollSnapType = screens.
 takeOver();
 screens.addEventListener("change", takeOver);
 
-// Once the scrolling has come to rest.
+// Once the scrolling has come to rest. The last movement counts: who scrolls far and then a little back
+// wants to go back.
 addEventListener("scroll", () => {
+  if (scrollY !== last) down = scrollY > last;
+  last = scrollY;
   clearTimeout(timer);
-  timer = setTimeout(settle, 120);
+  timer = setTimeout(settle, long ? LONG_PAUSE : PAUSE);
+}, { passive: true });
+
+// The browser ignores the wheel while the page settles. Whoever keeps turning it wants to go on, so that
+// ends the settling. One more notch in the same direction does not.
+addEventListener("wheel", (event) => {
+  if (target === null) return;
+  turned += event.deltaY;
+  if (turned * (target - scrollY) >= 0 && Math.abs(turned) < SHOWING) return;
+  target = null;
+  long = true;
+  scrollTo({ top: scrollY, behavior: "instant" });
 }, { passive: true });
