@@ -41,7 +41,17 @@ test("every page for search engines is in the sitemap, with its own title and de
     const url = new URL(page === "index.html" ? "/" : `/${page.replace(".html", "")}`, site.url).href;
     assert.ok(sitemap.includes(`<loc>${url}</loc>`), page);
     assert.ok(dist(page).includes(`rel="canonical" href="${url}"`), page);
+    // Longer ones are cut off in the results.
+    const description = dist(page).match(/name="description" content="([^"]+)/)[1].replaceAll(/&#?\w+;/g, "x");
+    assert.ok(description.length <= 160, `${page}: ${description.length}`);
   }
+  // Only pages which show the numbers of the build say when they changed.
+  const dated = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod>/g)].map((m) => new URL(m[1]).pathname);
+  assert.deepEqual(dated, ["/stats", "/stats/heroes", "/stats/items"]);
+});
+
+test("the address Cloudflare gives the site stays out of search engines", () => {
+  assert.match(dist("_headers"), /^https:\/\/:project\.pages\.dev\/\*\r?\n {2}X-Robots-Tag: noindex$/m);
 });
 
 test("the start page describes the site and the app for search engines", () => {

@@ -293,6 +293,8 @@ i.gap { background: repeating-linear-gradient(135deg, var(--line-strong) 0 3px, 
 .board-filters { display: flex; flex-wrap: wrap; gap: 10px; min-height: 44px; margin-block: 20px; }
 .leaderboard { min-height: 70vh; }
 .leaderboard .waiting { margin-bottom: 8px; }
+.board-about { margin-top: 32px; }
+.board-about p { max-width: 72ch; margin-top: 10px; }
 .players :is(th, td) { height: 46px; }
 .players :is(th, td):is(:nth-child(2), :nth-child(3)) { text-align: left; }
 .players td:nth-child(2) .cut { max-width: 220px; }
