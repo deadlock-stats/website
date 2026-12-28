@@ -20,6 +20,12 @@ export function matchNames<T extends { name?: string | null }>(list: T[], text: 
   return groups.flat().slice(0, max);
 }
 
+/** Whether a text is worth asking the API for: a single letter fits half of Steam. */
+export const isPlayerName = (text: string): boolean => text.trim().length >= 2;
+
+/** A link is no name. One with an account in it opens the profile before anyone gets here. */
+export const isLink = (text: string): boolean => /^\s*https?:|steamcommunity\.com/i.test(text);
+
 /**
  * How many players to ask for. The API ranks only as many candidates as it is asked for: with 10 it
  * misses about every second exact name, with 400 and more it found all 30 names tried (2026-12-25).
