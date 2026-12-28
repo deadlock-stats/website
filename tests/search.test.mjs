@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchNames, rankPlayers } from "../src/lib/search.ts";
+import { isLink, isPlayerName, matchNames, rankPlayers } from "../src/lib/search.ts";
 
 const names = (list) => list.map((x) => x.name ?? x.personaname);
 
@@ -9,6 +9,12 @@ test("heroes and items: the start of a name beats a word inside it, that beats t
   assert.deepEqual(names(matchNames(list, " SH ", 9)), ["Shiv", "Weapon Shielding", "The Shredder", "Bushwhack"]);
   assert.deepEqual(names(matchNames(list, "sh", 1)), ["Shiv"]);
   assert.deepEqual(matchNames(list, "  ", 9), []);
+});
+
+test("players are not looked up for one letter or a link", () => {
+  assert.deepEqual(["", " a ", "ab", "old lamp keeper"].map(isPlayerName), [false, false, true, true]);
+  for (const link of ["https://steamcommunity.com/id/lamp", " steamcommunity.com/id/lamp", "http://example.com"]) assert.equal(isLink(link), true, link);
+  for (const name of ["old lamp keeper", "a/b", "httpster"]) assert.equal(isLink(name), false, name);
 });
 
 test("players: the exact name leads however far down the answer has it", () => {
