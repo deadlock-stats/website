@@ -3,9 +3,9 @@ import { hrefOf } from "../lib/names.ts";
 import { heroes as allHeroes } from "../lib/stats.ts";
 
 // The imprint and the privacy policy carry noindex, so they stay out of here.
-const pages = ["/", "/stats", "/stats/heroes", "/stats/items", "/stats/leaderboard", "/stats/profile", "/overlay", "/builds", "/no-overwolf"];
+const pages = ["/", "/stats/heroes", "/stats/items", "/stats/leaderboard", "/stats/profile", "/app", "/overlay", "/builds", "/no-overwolf"];
 // These, and the page of every hero, carry the numbers of the day of the build. No date for the others: a build alone changes nothing on them.
-const dated = ["/stats", "/stats/heroes", "/stats/items"];
+const dated = ["/", "/stats/heroes", "/stats/items"];
 
 export const GET: APIRoute = async ({ site }) => {
   const today = new Date().toISOString().slice(0, 10);

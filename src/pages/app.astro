@@ -1,0 +1,52 @@
+---
+import Demo from "../components/Demo.astro";
+import Download from "../components/Download.astro";
+import FairPlay from "../components/FairPlay.astro";
+import Faq from "../components/Faq.astro";
+import Features from "../components/Features.astro";
+import Hero from "../components/Hero.astro";
+import Privacy from "../components/Privacy.astro";
+import MoreThanStats from "../components/MoreThanStats.astro";
+import Layout from "../layouts/Layout.astro";
+import { links, site } from "../site.ts";
+
+const description =
+  "A free Deadlock stats tracker and overlay: ranks and win rates of both teams, a build for this match, and what to work on. No Overwolf, ads or account.";
+const url = new URL("/app", Astro.site).href;
+
+// Tells search engines what the app is. Ratings stay out until there are real ones.
+const data = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": `${url}#app`,
+  name: "Deadlock Stats",
+  description,
+  url,
+  image: new URL("/preview.png", Astro.site).href,
+  applicationCategory: "GameApplication",
+  operatingSystem: "Windows, Linux",
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
+  sameAs: [links.repo, links.discord],
+  ...(site.release && { softwareVersion: site.release, downloadUrl: `${url}#download`, releaseNotes: links.changelog }),
+};
+---
+
+<Layout
+  title="Deadlock Stats: Free Stats Tracker & Overlay App"
+  description={description}
+  data={data}
+  snap
+>
+  <Hero />
+  <Privacy />
+  <Demo />
+  <Features />
+  <FairPlay />
+  <MoreThanStats />
+  <Download />
+  <Faq />
+  <a class="btn to-top" href="#top" aria-label="Back to top">
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M10 17V4M4 9.5 10 3.5l6 6"></path></svg>
+  </a>
+</Layout>

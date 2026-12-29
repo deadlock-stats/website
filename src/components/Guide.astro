@@ -25,13 +25,13 @@ const pages = [
     <p class="lead">{lead}</p>
     <div class="buttons">
       <button class="btn primary big" type="button" popovertarget="get">Download</button>
-      <a class="btn big" href="/#features">All features</a>
+      <a class="btn big" href="/app#features">All features</a>
     </div>
     {shot && <Shot src={shot.src} alt={shot.alt} widths={shot.widths} sizes="(min-width: 780px) 716px, calc(100vw - 2 * clamp(18px, 4vw, 32px))" eager />}
     <slot />
     <nav class="guide-more" aria-label="More about the app">
       {pages.map(([path, name]) => <a href={path}>{name}</a>)}
-      <a href="/#faq">FAQ</a>
+      <a href="/app#faq">FAQ</a>
     </nav>
   </article>
 </Layout>

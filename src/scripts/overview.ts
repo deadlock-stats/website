@@ -1,4 +1,4 @@
-// The first page of the stats: replaces the lists of the build with the current numbers, and loads
+// The start page: replaces the lists of the build with the current numbers, and loads
 // the top of the leaderboard once someone gets that far.
 
 import "./finder.ts";
@@ -11,6 +11,9 @@ import { avatar, failed, h, icon, paint, skeleton } from "./dom.ts";
 import { useSeason, useWorld } from "./standing.ts";
 import { createStore } from "./store.ts";
 import { badgeName } from "../lib/names.ts";
+
+// The app had this address before, so older links to a section of its page still come here.
+if (/^#(privacy|demo|features|fair-play|download|faq)$/.test(location.hash)) location.replace(`/app${location.hash}`);
 
 const part = (name: string) => document.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
 

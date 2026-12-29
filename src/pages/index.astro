@@ -1,57 +1,87 @@
 ---
-import Demo from "../components/Demo.astro";
-import Download from "../components/Download.astro";
-import FairPlay from "../components/FairPlay.astro";
-import Faq from "../components/Faq.astro";
-import Features from "../components/Features.astro";
-import Hero from "../components/Hero.astro";
-import Privacy from "../components/Privacy.astro";
-import MoreThanStats from "../components/MoreThanStats.astro";
-import Layout from "../layouts/Layout.astro";
-import { links, site } from "../site.ts";
+import overlay from "../assets/shots/overlay.webp";
+import Finder from "../components/Finder.astro";
+import Shot from "../components/Shot.astro";
+import StatsLayout from "../layouts/StatsLayout.astro";
+import { compact } from "../lib/format.ts";
+import { TOP, topLists, type TopLine } from "../lib/overview.ts";
+import { names, tierList } from "../lib/stats.ts";
+import { DAYS, matchesIn } from "../lib/tiers.ts";
 
-const description =
-  "A free Deadlock stats tracker and overlay: ranks and win rates of both teams, a build for this match, and what to work on. No Overwolf, ads or account.";
+const [known, heroes, items] = await Promise.all([names(), tierList("heroes"), tierList("items")]);
+const top = known && heroes ? topLists("heroes", known.heroes, heroes.rows) : null;
+const strongItems = known && items ? topLists("items", known.items, items.rows).strong : [];
+const built = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+const blocks: { part: string; title: string; hint: string; href: string; lines: TopLine[] }[] = [
+  { part: "strong-heroes", title: "Strongest heroes", hint: "Win rate", href: "/stats/heroes", lines: top?.strong ?? [] },
+  { part: "played-heroes", title: "Most played heroes", hint: "Share of matches", href: "/stats/heroes", lines: top?.played ?? [] },
+  { part: "strong-items", title: "Strongest items", hint: "Points above items of the same price", href: "/stats/items", lines: strongItems },
+];
+
+// Tells search engines the site's name.
 const home = new URL("/", Astro.site).href;
-
-// Tells search engines the site's name and what the app is. Ratings stay out until there are real ones.
-const data = {
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "WebSite", "@id": `${home}#website`, name: "Deadlock Stats", alternateName: ["DeadlockStats", "deadlockstats.app"], url: home, inLanguage: "en" },
-    {
-      "@type": "SoftwareApplication",
-      "@id": `${home}#app`,
-      name: "Deadlock Stats",
-      description,
-      url: home,
-      image: new URL("/preview.png", Astro.site).href,
-      applicationCategory: "GameApplication",
-      operatingSystem: "Windows, Linux",
-      offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
-      license: "https://www.gnu.org/licenses/gpl-3.0.html",
-      sameAs: [links.repo, links.discord],
-      ...(site.release && { softwareVersion: site.release, downloadUrl: `${home}#download`, releaseNotes: links.changelog }),
-    },
-  ],
-};
+const data = { "@context": "https://schema.org", "@type": "WebSite", "@id": `${home}#website`, name: "Deadlock Stats", alternateName: ["DeadlockStats", "deadlockstats.app"], url: home, inLanguage: "en" };
 ---
 
-<Layout
-  title="Deadlock Stats: Free Stats Tracker & Overlay App"
-  description={description}
+<StatsLayout
+  title="Deadlock Stats: Players, Heroes, Items and Leaderboard"
+  description="Look up any Deadlock player, hero or item: profiles with a grade, tier lists, skill orders, matchups and the leaderboard."
   data={data}
-  snap
+  ownSearch
 >
-  <Hero />
-  <Privacy />
-  <Demo />
-  <Features />
-  <FairPlay />
-  <MoreThanStats />
-  <Download />
-  <Faq />
-  <a class="btn to-top" href="#top" aria-label="Back to top">
-    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M10 17V4M4 9.5 10 3.5l6 6"></path></svg>
-  </a>
-</Layout>
+  <div class="home">
+    <div class="home-find">
+      <h1>Deadlock stats</h1>
+      <p class="lead">Look up a player, a hero or an item. No&nbsp;ads, no&nbsp;account, no&nbsp;cookies.</p>
+      <Finder />
+      <p class="quiet">
+        <b data-part="matches">{heroes?.rows.length ? compact(matchesIn(heroes.rows)) : "–"}</b> matches in the last {DAYS} days, all ranks. Data from deadlock-api.com, <span data-part="updated">{built}</span>.
+      </p>
+    </div>
+    <section class="home-app" aria-labelledby="home-app-title">
+      <div>
+        <h2 id="home-app-title">Stats inside your match</h2>
+        <p>The free app for Windows and Linux shows who you are up against and what to buy, on top of the game. No Overwolf.</p>
+        <div class="buttons">
+          <button class="btn primary" type="button" popovertarget="get">Download</button>
+          <a class="btn" href="/app">See the app</a>
+        </div>
+      </div>
+      <Shot
+        src={overlay}
+        alt="The app's overlay on top of the game: both teams with rank and win rate, and a build as item icons."
+        sizes="470px"
+        widths={[470, 705, 940]}
+        eager
+      />
+    </section>
+  </div>
+  <div class="overview">
+    {blocks.map((block) => (
+      <section class="panel" aria-label={block.title}>
+        <div class="panel-head"><h2>{block.title}</h2><a href={block.href} aria-label={`Details: ${block.title}`}>Details</a></div>
+        <p class="quiet">{block.hint}</p>
+        <ol class="lines" data-part={block.part}>
+          {block.lines.map((line) => (
+            <li>
+              <a href={line.href}><img class="icon" src={line.icon} alt="" width="36" height="36" /><span class="cut">{line.name}</span></a>
+              <small title="Matches">{line.note}</small>
+              <b>{line.value}</b>
+            </li>
+          ))}
+          {!block.lines.length && Array.from({ length: TOP }, () => <li class="quiet">–</li>)}
+        </ol>
+      </section>
+    ))}
+    <section class="panel" aria-label="Top of the leaderboard">
+      <div class="panel-head"><h2>Leaderboard</h2><a href="/stats/leaderboard" aria-label="Details: Leaderboard">Details</a></div>
+      <p class="quiet">Best ranked players worldwide</p>
+      <div data-part="leaderboard" class="overview-board" data-nosnippet></div>
+    </section>
+  </div>
+</StatsLayout>
+
+<script>
+  import "../scripts/overview.ts";
+</script>
