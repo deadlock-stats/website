@@ -284,6 +284,12 @@ body:has(.get:popover-open) { overflow: hidden; }
 .discord-body p { margin-top: 4px; color: var(--muted); }
 .discord .btn { display: flex; margin: 0 18px 18px; }
 
+/* ---------- Back to top, on the start page ---------- */
+/* It sticks to the window only as far as the page's own content goes, so it stops above the footer. */
+.to-top { position: sticky; z-index: 1; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; width: 44px; margin: calc(var(--gap) - 60px) max(16px, env(safe-area-inset-right)) 16px auto; padding: 0; visibility: hidden; opacity: 0; }
+.to-top.on { visibility: visible; opacity: 1; }
+main:has(.to-top) + .foot { margin-top: 0; }
+
 /* ---------- Footer ---------- */
 .foot { margin-top: var(--gap); background: var(--spine); border-top: 1px solid var(--line); padding-block: 40px 48px; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 16px 0; }
@@ -354,6 +360,8 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
   .shot.crop img { aspect-ratio: 1; object-fit: cover; object-position: var(--at, 0) 0; }
   .shot.crop.tall img { aspect-ratio: 4 / 5; }
   .shot.window { --at: 58%; }
+  /* Room for the way back to the top, so it never lies on the text. */
+  .faq :is(summary, details > p, div > p) { padding-right: 46px; }
 }
 
 @media (min-width: 700px) {
@@ -392,6 +400,7 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .btn, summary, .foot a, .top nav a { transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease); }
+  .to-top { transition: background-color 160ms var(--ease), border-color 160ms var(--ease), opacity 160ms var(--ease), visibility 160ms; }
   .tabs span { transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease); }
   .slides > .feature { animation: appear 500ms var(--ease); }
   @keyframes appear { from { opacity: 0; } }
@@ -446,6 +455,8 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
   .show > .quiet { margin-top: 18px; }
   .faq { min-height: calc(100svh - 240px); align-content: center; }
   .foot:is(main + *) { margin-top: 0; }
+  /* In the free corner of the last screen, which stays as high as it is. */
+  .to-top { margin-block: -52px 8px; }
 }
 
 /* Screens cross-fade with the scroll: each part follows how far its whole screen has come in or gone,
