@@ -118,7 +118,16 @@ function draw(): void {
   paint(body, usual.error ? failed("The grades", usual.error, store.retry) : null, tab === "match" ? overviewTab(view, usual.data?.at ?? null) : tab === "players" ? playersTab(view, looked) : replay!.node);
 }
 
-const back = (account: number | null, text: string) => h("a", { class: "match-back", href: profileHref(account), "data-key": "back" }, `← ${text}`);
+/** Opened from that profile, the link is a step back: to where the profile was left, and not into the match again on the next one. */
+function stepBack(event: MouseEvent): void {
+  const link = event.currentTarget as HTMLAnchorElement;
+  const at = window.navigation?.currentEntry?.index ?? 0;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || window.navigation?.entries()[at - 1]?.url !== link.href) return;
+  event.preventDefault();
+  history.back();
+}
+
+const back = (account: number | null, text: string) => h("a", { class: "match-back", href: profileHref(account), "data-key": "back", click: stepBack }, `← ${text}`);
 
 function drawHead(view: MatchView, account: number | null): void {
   const { match, me, names: all } = view;

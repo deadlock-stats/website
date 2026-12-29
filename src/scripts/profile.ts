@@ -60,6 +60,10 @@ let listed: number | null;
 let pickedHero: number | null;
 let heroTab: "stats" | "performance";
 
+/** How each profile of this visit was left, for going back to it. The key stands in the history entry. */
+const left = new Map<unknown, { picks: Picks; listed: typeof listed; pickedHero: typeof pickedHero; heroTab: typeof heroTab }>();
+let step: unknown;
+
 const store = createStore(draw);
 
 /** The player in the address; anything else is none. */
@@ -67,14 +71,16 @@ function follow(): void {
   const id = /^#(\d{1,10})$/.exec(location.hash)?.[1];
   const next = id && Number(id) > 0 && Number(id) <= 0xffffffff ? Number(id) : null;
   if (next === player && picks) return;
+  if (picks) left.set(step, { picks, listed, pickedHero, heroTab });
   player = next;
-  picks = { tab: "overview", mode: MODES[0]!, tier: undefined };
-  listed = null;
-  pickedHero = null;
-  heroTab = "stats";
+  const before = left.get(history.state);
+  if (!before) history.replaceState(crypto.randomUUID(), "");
+  step = history.state;
+  ({ picks, listed, pickedHero, heroTab } = before ?? { picks: { tab: "overview", mode: MODES[0]!, tier: undefined }, listed: null, pickedHero: null, heroTab: "stats" });
   resetPerformance();
   resetDeaths();
-  if (next != null) window.scrollTo(0, 0);
+  // On the way back the browser scrolls to where it was left.
+  if (next != null && !before) window.scrollTo(0, 0);
   store.refresh();
 }
 
