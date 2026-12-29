@@ -1,4 +1,4 @@
-// The box with the details of a hero or an item. What it shows stands in the address (#lady-geist), so
+// The box with the details of an item. What it shows stands in the address (#extra-health), so
 // it can be linked to, and going back closes it.
 
 import { h } from "./dom.ts";

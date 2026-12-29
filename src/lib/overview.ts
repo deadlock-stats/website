@@ -2,6 +2,7 @@
 // and the browser make them alike.
 
 import { compact, percent } from "./format.ts";
+import { hrefOf } from "./names.ts";
 import { matchesIn, rank, type Kind, type Row } from "./tiers.ts";
 
 /** Lines per list. */
@@ -15,8 +16,8 @@ export function topLists(kind: Kind, subjects: Subject[], rows: Row[]): { strong
   const ranks = rank(kind, rows, new Map(subjects.map((x) => [x.id, x.price ?? 0])));
   const all = matchesIn(rows);
   const line = (r: (typeof ranks)[number], value: string): TopLine => {
-    const { name, slug, icon } = byId.get(r.id)!;
-    return { href: `/stats/${kind}#${slug}`, name, icon, value, note: compact(r.matches) };
+    const subject = byId.get(r.id)!;
+    return { href: hrefOf(kind, subject), name: subject.name, icon: subject.icon, value, note: compact(r.matches) };
   };
   return {
     strong: ranks.slice(0, TOP).map((r) => line(r, r.stat)),

@@ -1,0 +1,60 @@
+---
+// A page for every hero. Search engines get no answer from deadlock-api.com, so all of it is in the
+// page, with the numbers of the build, and src/scripts/hero.ts puts the live ones in.
+import { Image } from "astro:assets";
+import type { GetStaticPaths } from "astro";
+import StatsLayout from "../../../layouts/StatsLayout.astro";
+import { figures, matchupLine, matchupLists, phaseLists, skillTable, standingLine } from "../../../lib/heroParts.ts";
+import { html } from "../../../lib/html.ts";
+import { heroCopy, heroes, names, tierList, type Card } from "../../../lib/stats.ts";
+import { DAYS } from "../../../lib/tiers.ts";
+
+export const getStaticPaths = (async () => (await heroes()).map((card) => ({ params: { slug: card.slug }, props: { card } }))) satisfies GetStaticPaths;
+
+interface Props {
+  card: Card;
+}
+const { card } = Astro.props;
+const { name, slug } = card;
+const [known, list, copy] = await Promise.all([names(), tierList("heroes"), heroCopy(slug)]);
+const hero = known?.heroes.find((x) => x.slug === slug);
+const ranks = list?.ranks ?? [];
+const rank = ranks.find((r) => r.id === card.id);
+const built = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+const parts = [
+  { part: "items", title: `${name} build`, line: "", body: known && copy.items && phaseLists(html, copy.items, rank?.matches ?? 0, known.items) },
+  { part: "skills", title: `${name} skill order`, line: "", body: hero && copy.skills && skillTable(html, hero, copy.skills.order) },
+  { part: "matchups", title: `${name} counters and matchups`, line: known && copy.matchups ? matchupLine(name, copy.matchups, known.heroes) : "", body: known && copy.matchups && matchupLists(html, copy.matchups, known.heroes) },
+];
+---
+
+<StatsLayout
+  title={`${name} Build, Counters and Skill Order · Deadlock Stats`}
+  description={`${name} build for Deadlock: items for lane, mid and late game, skill order, counters and win rate, from the matches of the last ${DAYS} days.`}
+>
+  <div class="hero-page" data-hero={slug}>
+    <div class="hero-top">
+      {card.portrait && <Image src={card.portrait} alt={`${name} in Deadlock`} width={210} height={285} densities={[1, 1.33]} loading="eager" fetchpriority="high" />}
+      <div>
+        <h1>{name} build and counters</h1>
+        <p class="lead" data-part="standing">{ranks.length ? standingLine(name, ranks, card.id) : ""}</p>
+        <div data-part="figures"><Fragment set:html={figures(html, rank, list?.rows ?? [], "–").html} /></div>
+        <p class="quiet">Last {DAYS} days, all ranks. Data from deadlock-api.com, <span data-part="figures-date">{built}</span>.</p>
+      </div>
+    </div>
+    <div class="stack">
+      {parts.map(({ part, title, line, body }) => (
+        <section class="panel" aria-labelledby={part}>
+          <div class="panel-head"><h2 id={part}>{title}</h2><span class="panel-aside" data-part={`${part}-date`}>{body ? built : ""}</span></div>
+          <p class="quiet" data-part={`${part}-line`}>{line}</p>
+          <div data-part={part}>{body ? <Fragment set:html={body.html} /> : <p class="note">The numbers could not be loaded.</p>}</div>
+        </section>
+      ))}
+    </div>
+  </div>
+</StatsLayout>
+
+<script>
+  import "../../../scripts/hero.ts";
+</script>

@@ -5,7 +5,7 @@
 import { parseAccountId } from "../lib/accountId.ts";
 import { errorText, isAbort } from "../lib/api.ts";
 import { count } from "../lib/format.ts";
-import { loadNames, type Names } from "../lib/names.ts";
+import { hrefOf, loadNames, type Names } from "../lib/names.ts";
 import { searchPlayers, type Person } from "../lib/player.ts";
 import { isLink, isPlayerName, matchNames } from "../lib/search.ts";
 import { avatar, h, icon } from "./dom.ts";
@@ -86,8 +86,8 @@ if (finder) {
       };
     }
     const out: Hit[] = [
-      ...matchNames(names?.heroes ?? [], typed, NAMES).map((x): Hit => ({ group: "Heroes", picture: icon(x.icon, 28), text: x.name, go: open(`/stats/heroes#${x.slug}`) })),
-      ...matchNames(names?.items ?? [], typed, NAMES).map((x): Hit => ({ group: "Items", picture: icon(x.icon, 28), text: x.name, note: `${count(x.cost)} souls`, go: open(`/stats/items#${x.slug}`) })),
+      ...matchNames(names?.heroes ?? [], typed, NAMES).map((x): Hit => ({ group: "Heroes", picture: icon(x.icon, 28), text: x.name, go: open(hrefOf("heroes", x)) })),
+      ...matchNames(names?.items ?? [], typed, NAMES).map((x): Hit => ({ group: "Items", picture: icon(x.icon, 28), text: x.name, note: `${count(x.cost)} souls`, go: open(hrefOf("items", x)) })),
     ];
     const id = parseAccountId(typed);
     if (id != null) out.push({ group: "Players", picture: null, text: `Open account ${id}`, go: profile(id) });

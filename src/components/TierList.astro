@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import { tierList } from "../lib/stats.ts";
+import { hrefOf } from "../lib/names.ts";
+import { tierList, type Card } from "../lib/stats.ts";
 import { DAYS, TIERS, tooltip, type Kind } from "../lib/tiers.ts";
 import StatsLayout from "../layouts/StatsLayout.astro";
 import DetailBox from "./DetailBox.astro";
@@ -14,6 +15,9 @@ interface Props {
   lead: string;
 }
 const { kind, title, description, heading, lead } = Astro.props;
+
+// A hero has a page, an item opens its box here.
+const linkTo = (card: Card) => (kind === "heroes" ? { href: hrefOf("heroes", card) } : { href: `#${card.slug}`, "aria-haspopup": "dialog" as const });
 
 const list = await tierList(kind);
 const cards = new Map(list?.cards.map((c) => [c.id, c]));
@@ -44,7 +48,7 @@ const rows = TIERS[kind].map(([id, , hint]) => ({
           <ul>
             {tier.entries.map(({ card, rank, row }) => (
               <li data-id={card.id} data-price={card.price} data-wins={row.wins} data-matches={row.matches} data-sold={row.sold} data-bought={row.boughtAt} title={tooltip(card.name, rank)}>
-                <a class="pick" href={`#${card.slug}`} aria-haspopup="dialog">
+                <a class="pick" {...linkTo(card)}>
                   <Image src={card.image} alt="" width={56} height={56} densities={[1, 2]} />
                   <span>{card.name}</span>
                   <b>{rank.stat}</b>
@@ -59,7 +63,7 @@ const rows = TIERS[kind].map(([id, , hint]) => ({
     <ul class="unranked" hidden>
       {unranked.map((card) => (
         <li data-id={card.id} data-price={card.price}>
-          <a class="pick" href={`#${card.slug}`} aria-haspopup="dialog">
+          <a class="pick" {...linkTo(card)}>
             <Image src={card.image} alt="" width={56} height={56} densities={[1, 2]} />
             <span>{card.name}</span>
             <b></b>
@@ -68,7 +72,7 @@ const rows = TIERS[kind].map(([id, , hint]) => ({
       ))}
     </ul>
   </div>
-  <DetailBox />
+  {kind === "items" && <DetailBox />}
 </StatsLayout>
 
 <script>

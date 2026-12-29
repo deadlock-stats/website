@@ -67,6 +67,6 @@ test("the overview's lists: strongest by the tier list, most played by share of 
   const { strong, played } = topLists("heroes", heroes, rows);
   assert.deepEqual(strong.map((l) => l.name), ["Hero 0", "Hero 1", "Hero 2", "Hero 3", "Hero 4"]);
   assert.deepEqual(played.map((l) => l.name), ["Hero 6", "Hero 5", "Hero 4", "Hero 3", "Hero 2"]);
-  assert.equal(strong[0].href, "/stats/heroes#hero-0");
+  assert.equal(strong[0].href, "/stats/heroes/hero-0");
   assert.equal(strong[0].value, "56.0%");
 });

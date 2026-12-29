@@ -1,18 +1,20 @@
 // Replaces the numbers of the day of the build with the current ones from deadlock-api.com, and opens
-// the box with the details. If there is no answer, the page stays as it is.
+// the box with the details of an item. If there is no answer, the page stays as it is.
 
 import "./finder.ts";
-import { loadNames } from "../lib/names.ts";
+import { hrefOf, loadNames } from "../lib/names.ts";
 import { liveRows, rank, tooltip, type Kind, type Rank, type Row } from "../lib/tiers.ts";
 import { detailBox } from "./box.ts";
-import { heroDetails } from "./hero-details.ts";
 import { itemDetails } from "./item-details.ts";
 
 /** `live` is false for the numbers of the day of the build. */
 export type Numbers = { rows: Row[]; ranks: Rank[]; live: boolean };
 
 const tiers = document.querySelector<HTMLElement>(".tiers");
-if (tiers) {
+// Heroes had a box here too: a link to one from then, /stats/heroes#haze, leads to the page of the hero.
+const moved = tiers?.dataset["kind"] === "heroes" && location.hash && [...tiers.querySelectorAll<HTMLAnchorElement>(".pick")].find((a) => a.pathname === hrefOf("heroes", { slug: location.hash.slice(1).toLowerCase() }));
+if (moved) location.replace(moved.href);
+else if (tiers) {
   const kind = tiers.dataset["kind"] as Kind;
   const cards = new Map([...tiers.querySelectorAll<HTMLLIElement>("li[data-id]")].map((li) => [Number(li.dataset["id"]), li]));
   const prices = new Map([...cards].map(([id, li]) => [id, Number(li.dataset["price"])]));
@@ -46,14 +48,11 @@ if (tiers) {
       return built();
     });
 
-  void loadNames().then((names) => {
-    if (!names) return;
-    if (kind === "heroes") {
-      const { show, gone } = heroDetails(names, current);
-      detailBox((slug) => names.heroes.find((x) => x.slug === slug), show, gone);
-    } else {
+  if (kind === "items") {
+    void loadNames().then((names) => {
+      if (!names) return;
       const { show, gone } = itemDetails(names, current);
       detailBox((slug) => names.items.find((x) => x.slug === slug), show, gone);
-    }
-  });
+    });
+  }
 }
