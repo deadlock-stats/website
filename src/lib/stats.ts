@@ -6,10 +6,11 @@ import { ask, builtAt } from "./build.ts";
 import { counters, itemsOf, matchupsOf, skillOrderOf, synergies, type HeroCopy, type ItemRow, type PairRow, type SkillOrder } from "./heroDetails.ts";
 import type { Hero, Item, Names } from "./names.ts";
 import { SEASONS, type SeasonAnswer } from "./player.ts";
+import type { ObjectivePositions } from "./replay.ts";
 import { rank, stats, type Kind, type Rank, type Row } from "./tiers.ts";
 
-/** `price` is the item's price tier, `cost` the same in souls. Both are 0 for a hero. `portrait` is the hero's tall picture. */
-export type Card = { id: number; name: string; slug: string; image: string; portrait: string | null; price: number; cost: number; slot: string; skills: { id: number; name: string; image: string }[] };
+/** `price` is the item's price tier, `cost` the same in souls. Both are 0 for a hero. `portrait` is the hero's tall picture, `code` the game's own name. */
+export type Card = { id: number; name: string; slug: string; image: string; portrait: string | null; price: number; cost: number; slot: string; code: string; skills: { id: number; name: string; image: string; code: string }[] };
 export type List = { cards: Card[]; ranks: Rank[]; rows: Row[] };
 
 /** "upgrade_six_geese" as "Six Geese": new items can come without a name. */
@@ -33,9 +34,9 @@ export async function heroes(): Promise<Card[]> {
       if (h.player_selectable === false || h.disabled || !image) return [];
       const skills = ["signature1", "signature2", "signature3", "signature4"].flatMap((slot) => {
         const skill = abilities.get(h.items?.[slot] ?? "");
-        return skill?.name && skill.image_webp ? [{ id: skill.id, name: skill.name, image: skill.image_webp }] : [];
+        return skill?.name && skill.image_webp ? [{ id: skill.id, name: skill.name, image: skill.image_webp, code: skill.class_name }] : [];
       });
-      return [{ id: h.id, name: h.name, slug: slugOf(h.name), image, portrait: h.images.icon_hero_card_webp ?? null, price: 0, cost: 0, slot: "", skills }];
+      return [{ id: h.id, name: h.name, slug: slugOf(h.name), image, portrait: h.images.icon_hero_card_webp ?? null, price: 0, cost: 0, slot: "", code: "", skills }];
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -45,7 +46,7 @@ async function items(): Promise<Card[]> {
     const image = i.shop_image_webp ?? i.image_webp;
     if (i.type !== "upgrade" || !i.shopable || !i.name || !image) return [];
     const name = readableName(i.name);
-    return [{ id: i.id, name, slug: slugOf(name), image, portrait: null, price: i.item_tier ?? 0, cost: i.cost ?? 0, slot: i.item_slot_type ?? "", skills: [] }];
+    return [{ id: i.id, name, slug: slugOf(name), image, portrait: null, price: i.item_tier ?? 0, cost: i.cost ?? 0, slot: i.item_slot_type ?? "", code: i.class_name, skills: [] }];
   });
 }
 
@@ -83,7 +84,7 @@ const own = async (src: string, size: number) => (await getImage({ src, width: s
 /** Everything a script of the stats pages needs to name and show; `null` without an answer. */
 export async function names(): Promise<Names | null> {
   type RankAnswer = { tier: number; name: string; images?: { large_webp?: string } | null };
-  type MapAnswer = { radius: number; images: { minimap: string } };
+  type MapAnswer = { radius: number; images: { minimap: string }; objective_positions?: ObjectivePositions };
   const [heroCards, itemCards, ranks, map, seasons] = await Promise.all([
     heroes(),
     items(),
@@ -95,10 +96,10 @@ export async function names(): Promise<Names | null> {
   const pictures = async (c: Card) => ({ id: c.id, name: c.name, slug: c.slug, icon: await own(c.image, 56), large: await own(c.image, 112) });
   return {
     at: builtAt,
-    heroes: await Promise.all(heroCards.map(async (c): Promise<Hero> => ({ ...(await pictures(c)), skills: await Promise.all(c.skills.map(async (s) => ({ id: s.id, name: s.name, icon: await own(s.image, 56) }))) }))),
-    items: await Promise.all(itemCards.map(async (c): Promise<Item> => ({ ...(await pictures(c)), cost: c.cost, price: c.price, slot: c.slot }))),
+    heroes: await Promise.all(heroCards.map(async (c): Promise<Hero> => ({ ...(await pictures(c)), skills: await Promise.all(c.skills.map(async (s) => ({ id: s.id, name: s.name, code: s.code, icon: await own(s.image, 56) }))) }))),
+    items: await Promise.all(itemCards.map(async (c): Promise<Item> => ({ ...(await pictures(c)), cost: c.cost, price: c.price, slot: c.slot, code: c.code }))),
     ranks: await Promise.all((ranks ?? []).filter((r) => r.tier > 0).map(async (r) => ({ tier: r.tier, name: r.name, icon: r.images?.large_webp ? await own(r.images.large_webp, 96) : null }))),
-    map: map && { radius: map.radius, image: await own(map.images.minimap, 960) },
+    map: map && { radius: map.radius, image: await own(map.images.minimap, 960), objectives: map.objective_positions ?? {} },
     seasons: seasons ?? [],
   };
 }

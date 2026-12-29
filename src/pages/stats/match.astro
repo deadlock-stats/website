@@ -1,0 +1,24 @@
+---
+import StatsLayout from "../../layouts/StatsLayout.astro";
+import "../../styles/match.css";
+---
+
+<StatsLayout
+  title="Deadlock Match · Deadlock Stats"
+  description="A finished Deadlock match: places, grades, souls lead, lanes, purchases, damage and a replay on the map."
+  under="/stats/profile"
+  noindex
+>
+  <div class="profile-intro">
+    <h1>Deadlock match</h1>
+    <p class="lead">Every finished match has a page. Open a player's profile and click one of the matches.</p>
+    <p><a class="btn primary" href="/stats/profile">Search a player</a></p>
+  </div>
+  <div class="match-head" hidden></div>
+  <div class="match-body" hidden></div>
+  <noscript><p class="lead">The match needs JavaScript.</p></noscript>
+</StatsLayout>
+
+<script>
+  import "../../scripts/match.ts";
+</script>

@@ -56,12 +56,15 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
       If you search for a player, it also receives the name you typed into the search. This happens when you press
       Enter or click the search, and by itself after a short pause in typing if no hero or item matches your text.
       If you open a profile, it receives the account ID of that player, and on the profile and the leaderboard the
-      IDs of the players listed there. Neither goes to the web server of this website: the account ID in the
-      address of a profile stands behind a # and stays in your browser.
+      IDs of the players listed there. If you open a match, it receives the ID of the match, the account IDs of
+      its players and, for the rank, that of the player whose profile you came from. None of this goes to the web
+      server of this website: the IDs in the address of a profile or a match stand behind a # and stay in your
+      browser.
     </p>
     <p>
-      Profiles and the leaderboard show what deadlock-api.com publishes about Steam accounts: name, picture, rank
-      and matches. Your browser loads this when you open the page and works out the grade itself. This website
+      Profiles, matches and the leaderboard show what deadlock-api.com publishes about Steam accounts: name,
+      picture, rank and matches, and for a single match what each player bought and did and where they were on the
+      map. Your browser loads this when you open the page and works out the grades itself. This website
       does not store it.
     </p>
     <p>
@@ -122,7 +125,8 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
       There is no automated decision-making. The stats do rate how players play, which can count as profiling:
       when you open a profile, your browser compares that player's latest 6v6 matches, up to 50 for the overall
       grade, with the usual numbers of players of the same rank. It looks at fighting, aim, objectives, farming,
-      laning and survival. This gives the grades from S+ to D and the scores on the profile. This website does not
+      laning and survival. This gives the grades from S+ to D and the scores on the profile. When you open a
+      match, your browser rates all of its players in the same way and puts them in order. This website does not
       store them and does not base any decisions about anyone on them.
     </p>
 
