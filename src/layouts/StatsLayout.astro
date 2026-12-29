@@ -10,8 +10,11 @@ interface Props {
   description: string;
   /** The page puts the search somewhere else itself. */
   ownSearch?: boolean;
+  /** The section a page without a button of its own belongs to. */
+  under?: string;
+  noindex?: boolean;
 }
-const { title, description, ownSearch = false } = Astro.props;
+const { title, description, ownSearch = false, under, noindex = false } = Astro.props;
 
 const sections = [
   ["/stats", "Overview"],
@@ -23,11 +26,11 @@ const sections = [
 const path = Astro.url.pathname.replace(/(\.html)?\/?$/, "");
 ---
 
-<Layout title={title} description={description} live>
+<Layout title={title} description={description} noindex={noindex} live>
   <div class="stats wrap">
     <div class="stats-top">
       <nav class="sub" aria-label="Stats">
-        {sections.map(([href, name]) => <a class="btn" href={href} aria-current={path === href ? "page" : href !== "/stats" && path.startsWith(`${href}/`) ? "true" : undefined}>{name}</a>)}
+        {sections.map(([href, name]) => <a class="btn" href={href} aria-current={path === href ? "page" : href !== "/stats" && (under === href || path.startsWith(`${href}/`)) ? "true" : undefined}>{name}</a>)}
       </nav>
       {!ownSearch && <Finder />}
     </div>

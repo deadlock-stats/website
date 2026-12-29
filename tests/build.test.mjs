@@ -13,7 +13,7 @@ const pages = readdirSync(new URL("../dist/", import.meta.url), { recursive: tru
 
 test("pages with an address are noindex, not in the sitemap and not blocked", () => {
   const sitemap = dist("sitemap.xml");
-  for (const page of ["imprint", "privacy"]) {
+  for (const page of ["imprint", "privacy", "stats/match"]) {
     assert.match(dist(`${page}.html`), /<meta name="robots" content="noindex">/);
     assert.ok(!sitemap.includes(page));
   }
@@ -111,6 +111,8 @@ test("the stats pages link to each other, each marks itself, and none sends anyo
     assert.deepEqual([...nav.matchAll(/href="\/([^"]+)" aria-current="page"/g)].map((m) => m[1]), [page]);
     assert.equal(html.match(/role="combobox"/g)?.length, 1, `${page}: one search`);
   }
+  // Which match it is stands behind the #, so there is one page for all of them, under the profiles.
+  assert.match(dist("stats/match.html"), /href="\/stats\/profile" aria-current="true"/);
   for (const page of pages) assert.doesNotMatch(dist(page), /For other ranks, matchups, builds and your own profile/, page);
 });
 

@@ -404,6 +404,17 @@ export function atAGlance(matches: MatchReadings[]): { good: NumberScore[]; weak
   return { good: onePerAxis(all.filter((n) => n.score >= 60)), weak: onePerAxis(all.filter((n) => n.score <= 40).reverse()) };
 }
 
+export type ReviewLine = { id: NumberId; value: number; usual: number; percentile: number };
+
+/** What went well and what went badly in one match, two each, as the numbers were in that match. */
+export function matchReview(m: MatchReadings): { good: ReviewLine[]; bad: ReviewLine[] } {
+  const all = GAP_NUMBERS.flatMap((id): ReviewLine[] => {
+    const r = m[id];
+    return r ? [{ id, ...(r.played ?? { value: r.value, usual: r.usual }), percentile: Math.min(99, Math.max(1, Math.round(r.percentile))) }] : [];
+  }).sort((a, b) => b.percentile - a.percentile);
+  return { good: onePerAxis(all.filter((n) => n.percentile >= 60)), bad: onePerAxis(all.filter((n) => n.percentile <= 40).reverse()) };
+}
+
 /** The first two from different axes: souls and last hits tell the same story. */
 function onePerAxis<T extends { id: NumberId }>(list: T[]): T[] {
   return list.filter((n, i) => list.findIndex((x) => axisOf(x.id) === axisOf(n.id)) === i).slice(0, 2);

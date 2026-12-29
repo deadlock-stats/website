@@ -46,6 +46,8 @@ The build makes copies of what does not depend on a player, in `dist/stats`: nam
 
 Every hero has a page of its own, `/stats/heroes/haze`. deadlock-api.com lets no search engine in, so the page holds the numbers of the build, and the browser puts the live ones in. [src/lib/heroParts.ts](src/lib/heroParts.ts) writes both.
 
+A match has the address `/stats/match#<match>-<account>`, seen from that player. All of it, the map replay included, comes from one answer, which [src/lib/match.ts](src/lib/match.ts) cuts down to what the page shows.
+
 The grade, the six scores and the deaths are worked out as in the app: `strengths.ts`, `deaths.ts` and the other pure files in `src/lib` are taken from there, with their tests. Change them in both places, or the same player gets two different grades.
 
 ## Demo

@@ -4,6 +4,7 @@
 
 import "./finder.ts";
 import { count, duration, formatNumber, kda, percent, timeAgo } from "../lib/format.ts";
+import { matchHref } from "../lib/match.ts";
 import { endedEarly } from "../lib/matchLength.ts";
 import { badgeName, loadNames, type Names } from "../lib/names.ts";
 import { heroRecords, matchHistory, mates, people, playerRank, type HeroRecord, type HistoryEntry, type Person } from "../lib/player.ts";
@@ -303,16 +304,18 @@ function matchTable(view: View, matches: Match[], own: Reading, oneHero = false)
     ],
     matches.map((m) => {
       const grade = grades.get(m.id);
+      const href = matchHref(m.id, view.id);
       return h(
         "tr",
-        { class: m.early ? "early" : "" },
+        // The whole row leads to the match, the link in it is for the keyboard and for a new tab.
+        { class: m.early ? "can early" : "can", click: (e: MouseEvent) => (e.target as Element).closest("a") || location.assign(href) },
         h("td", { class: "result" }, h("b", { class: m.won ? "good" : "bad", title: m.won ? "Win" : "Loss" }, m.won ? "W" : "L")),
         !oneHero && h("td", {}, heroName(view, m.heroId)),
         withGrade && h("td", {}, grade ? gradeText(grade.grade, `Better than ${grade.score} of 100 matches in ${own.name}`) : m.early ? h("span", { class: "tag", title: "Ended too soon to say anything" }, "Early") : own.pending ? "…" : "–"),
         h("td", {}, `${m.kills}/${m.deaths}/${m.assists}`),
         h("td", {}, `${(m.netWorth / 1000).toFixed(1)}k`),
         h("td", {}, duration(m.durationS)),
-        h("td", {}, timeAgo(m.startTime)),
+        h("td", {}, h("a", { href, "data-key": `match-${m.id}`, title: "Open this match" }, timeAgo(m.startTime))),
       );
     }),
     `matches${oneHero ? " one" : ""}`,
