@@ -16,11 +16,14 @@ let timer;
 let target = null;
 let turned = 0;
 let long = false;
+// On the way back to the top, no section on the way holds the page. A turn of the wheel ends that.
+let returning = false;
 
 function settle() {
   target = null;
   long = false;
-  if (!screens.matches) return;
+  returning &&= scrollY > 0;
+  if (returning || !screens.matches) return;
   const view = innerHeight;
   for (const [i, section] of sections.entries()) {
     const { top, bottom, height } = section.getBoundingClientRect();
@@ -38,6 +41,19 @@ function settle() {
   }
 }
 
+// The way back to the top is there from the second screen on, but never on top of the demo.
+const toTop = document.querySelector(".to-top");
+const demo = document.querySelector(".demo iframe");
+function offerTop() {
+  const a = toTop.getBoundingClientRect();
+  const b = demo?.getBoundingClientRect();
+  const onDemo = b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
+  toTop.classList.toggle("on", scrollY > innerHeight * 1.5 && !onDemo);
+}
+offerTop();
+addEventListener("resize", offerTop);
+toTop.addEventListener("click", () => (returning = true));
+
 // This takes over from the CSS snapping.
 const takeOver = () => (document.documentElement.style.scrollSnapType = screens.matches ? "none" : "");
 takeOver();
@@ -48,6 +64,7 @@ screens.addEventListener("change", takeOver);
 addEventListener("scroll", () => {
   if (scrollY !== last) down = scrollY > last;
   last = scrollY;
+  offerTop();
   clearTimeout(timer);
   timer = setTimeout(settle, long ? LONG_PAUSE : PAUSE);
 }, { passive: true });
@@ -55,6 +72,7 @@ addEventListener("scroll", () => {
 // The browser ignores the wheel while the page settles. Whoever keeps turning it wants to go on, so that
 // ends the settling. One more notch in the same direction does not.
 addEventListener("wheel", (event) => {
+  returning = false;
   if (target === null) return;
   turned += event.deltaY;
   if (turned * (target - scrollY) >= 0 && Math.abs(turned) < SHOWING) return;

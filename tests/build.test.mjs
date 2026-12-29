@@ -60,11 +60,15 @@ test("the start page describes the site and the app for search engines", () => {
   assert.deepEqual(data["@graph"].map((x) => [x["@type"], x.name]), [["WebSite", "Deadlock Stats"], ["SoftwareApplication", "Deadlock Stats"]]);
 });
 
+test("the start page alone has a link back to the top, and it comes last", () => {
+  for (const page of pages) assert.equal(/<\/section>\s*<a class="btn to-top" href="#top" aria-label="Back to top"[^>]*>.*?<\/a>\s*<\/main>/s.test(dist(page)), page === "index.html", page);
+});
+
 test("no page takes files from another server or runs a script but its own", () => {
   for (const page of pages) {
     // Data for search engines sits in a script tag too, but does not run.
     const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
-    // One script of this site on the start page: it sets where the page snaps.
+    // One script of this site on the start page: it sets where the page snaps and when the link back to the top shows.
     let own = page === "index.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
     // And one on the stats pages, which may ask deadlock-api.com alone and show Steam's pictures of players.
     const live = page === "stats.html" || page.startsWith("stats/");
@@ -90,6 +94,14 @@ test("no page takes files from another server or runs a script but its own", () 
 });
 
 const stats = ["stats", "stats/profile", "stats/heroes", "stats/items", "stats/leaderboard"];
+
+test("the header of every page leads to the stats, and marks them on the stats pages alone", () => {
+  for (const page of pages) {
+    const links = dist(page).match(/<header.*?<\/header>/s)[0].match(/<a [^>]*href="\/stats"[^>]*>/g);
+    assert.equal(links.length, 1, page);
+    assert.equal(links[0].match(/aria-current="(\w+)"/)?.[1], page === "stats.html" ? "page" : page.startsWith("stats/") ? "true" : undefined, page);
+  }
+});
 
 test("the stats pages link to each other, each marks itself, and none sends anyone to the app instead", () => {
   for (const page of stats) {
