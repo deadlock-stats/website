@@ -42,7 +42,9 @@ Cloudflare builds and hosts the site. Every release of the app starts a new buil
 
 Everything under `/stats` comes live from [deadlock-api.com](https://deadlock-api.com), straight from the visitor's browser. [src/lib/api.ts](src/lib/api.ts) is the only place that asks it, in the browser and in the build: it joins equal requests, keeps answers for as long as the app does, runs at most four statistics and three other requests at a time, and honours `Retry-After`. No API key, no `force_refetch`, no polling.
 
-The build makes copies of what does not depend on a player, in `dist/stats`: names and pictures (`names.json`), the tier lists, who buys which item, each hero's box and what is usual at each rank. The pages show such a copy only until the live numbers are there, or when deadlock-api.com does not answer, and then say from which day it is. Without an answer during the build, the site still builds.
+The build makes copies of what does not depend on a player, in `dist/stats`: names and pictures (`names.json`), the tier lists, who buys which item and what is usual at each rank. The pages show such a copy only until the live numbers are there, or when deadlock-api.com does not answer, and then say from which day it is. Without an answer during the build, the site still builds.
+
+Every hero has a page of its own, `/stats/heroes/haze`. deadlock-api.com lets no search engine in, so the page holds the numbers of the build, and the browser puts the live ones in. [src/lib/heroParts.ts](src/lib/heroParts.ts) writes both.
 
 The grade, the six scores and the deaths are worked out as in the app: `strengths.ts`, `deaths.ts` and the other pure files in `src/lib` are taken from there, with their tests. Change them in both places, or the same player gets two different grades.
 

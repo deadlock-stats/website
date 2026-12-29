@@ -3,23 +3,24 @@
 
 import { getImage } from "astro:assets";
 import { ask, builtAt } from "./build.ts";
+import { counters, itemsOf, matchupsOf, skillOrderOf, synergies, type HeroCopy, type ItemRow, type PairRow, type SkillOrder } from "./heroDetails.ts";
 import type { Hero, Item, Names } from "./names.ts";
 import { SEASONS, type SeasonAnswer } from "./player.ts";
 import { rank, stats, type Kind, type Rank, type Row } from "./tiers.ts";
 
-/** `price` is the item's price tier, `cost` the same in souls. Both are 0 for a hero. */
-export type Card = { id: number; name: string; slug: string; image: string; price: number; cost: number; slot: string; skills: { id: number; name: string; image: string }[] };
+/** `price` is the item's price tier, `cost` the same in souls. Both are 0 for a hero. `portrait` is the hero's tall picture. */
+export type Card = { id: number; name: string; slug: string; image: string; portrait: string | null; price: number; cost: number; slot: string; skills: { id: number; name: string; image: string }[] };
 export type List = { cards: Card[]; ranks: Rank[]; rows: Row[] };
 
 /** "upgrade_six_geese" as "Six Geese": new items can come without a name. */
 const readableName = (name: string) =>
   /^upgrade_\w+$/.test(name) ? name.slice(8).split("_").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ") : name;
 
-/** The address of a box: `/stats/heroes#lady-geist`. */
+/** The end of an address: `/stats/heroes/lady-geist`, `/stats/items#extra-health`. */
 const slugOf = (name: string) => name.normalize("NFKD").toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "");
 
 type ItemAnswer = { id: number; class_name: string; name?: string; type?: string; shopable?: boolean; item_tier?: number; cost?: number; item_slot_type?: string; shop_image_webp?: string; image_webp?: string };
-type HeroAnswer = { id: number; name: string; player_selectable?: boolean; disabled?: boolean; images: { icon_image_small_webp?: string }; items?: Record<string, string> };
+type HeroAnswer = { id: number; name: string; player_selectable?: boolean; disabled?: boolean; images: { icon_image_small_webp?: string; icon_hero_card_webp?: string }; items?: Record<string, string> };
 
 const itemAnswers = () => ask<ItemAnswer[]>({ path: "/v1/assets/items" });
 
@@ -34,7 +35,7 @@ export async function heroes(): Promise<Card[]> {
         const skill = abilities.get(h.items?.[slot] ?? "");
         return skill?.name && skill.image_webp ? [{ id: skill.id, name: skill.name, image: skill.image_webp }] : [];
       });
-      return [{ id: h.id, name: h.name, slug: slugOf(h.name), image, price: 0, cost: 0, slot: "", skills }];
+      return [{ id: h.id, name: h.name, slug: slugOf(h.name), image, portrait: h.images.icon_hero_card_webp ?? null, price: 0, cost: 0, slot: "", skills }];
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -44,7 +45,7 @@ async function items(): Promise<Card[]> {
     const image = i.shop_image_webp ?? i.image_webp;
     if (i.type !== "upgrade" || !i.shopable || !i.name || !image) return [];
     const name = readableName(i.name);
-    return [{ id: i.id, name, slug: slugOf(name), image, price: i.item_tier ?? 0, cost: i.cost ?? 0, slot: i.item_slot_type ?? "", skills: [] }];
+    return [{ id: i.id, name, slug: slugOf(name), image, portrait: null, price: i.item_tier ?? 0, cost: i.cost ?? 0, slot: i.item_slot_type ?? "", skills: [] }];
   });
 }
 
@@ -54,6 +55,26 @@ export async function tierList(kind: Kind): Promise<List | null> {
   if (!cards.length) return null;
   const rows = (await ask<Row[]>(stats(kind))) ?? [];
   return { cards, rows, ranks: rank(kind, rows, new Map(cards.map((c) => [c.id, c.price]))) };
+}
+
+async function detailsOf(hero: Card): Promise<HeroCopy> {
+  const [phases, skills, against, beside] = await Promise.all([
+    Promise.all(itemsOf(hero.id).map((phase) => ask<ItemRow[]>(phase))),
+    ask<{ order: SkillOrder | null }>(skillOrderOf(hero.id, hero.skills.map((s) => s.id))),
+    ask<PairRow[]>({ path: counters.path(), pick: counters.pick }),
+    ask<PairRow[]>({ path: synergies.path(), pick: synergies.pick }),
+  ]);
+  const items = phases.flatMap((phase) => (phase ? [phase] : []));
+  return { items: items.length === phases.length ? items : null, skills, matchups: against && beside && matchupsOf(hero.id, against, beside) };
+}
+
+/** Asked for together with the first hero: one after the other would take the build minutes. */
+let copies: Promise<Map<string, Promise<HeroCopy>>> | undefined;
+
+/** What the build knows about one hero. */
+export async function heroCopy(slug: string): Promise<HeroCopy> {
+  copies ??= heroes().then((all) => new Map(all.map((hero) => [hero.slug, detailsOf(hero)])));
+  return (await copies).get(slug)!;
 }
 
 /** The address of the site's own copy of a picture. */

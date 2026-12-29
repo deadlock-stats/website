@@ -47,7 +47,8 @@ test("every page for search engines is in the sitemap, with its own title and de
   }
   // Only pages which show the numbers of the build say when they changed.
   const dated = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod>/g)].map((m) => new URL(m[1]).pathname);
-  assert.deepEqual(dated, ["/stats", "/stats/heroes", "/stats/items"]);
+  const heroes = listed.filter((page) => page.startsWith("stats/heroes/")).map((page) => `/${page.replace(".html", "")}`);
+  assert.deepEqual(dated.sort(), ["/stats", "/stats/heroes", "/stats/items", ...heroes].sort());
 });
 
 test("the address Cloudflare gives the site stays out of search engines", () => {
@@ -99,6 +100,20 @@ test("the stats pages link to each other, each marks itself, and none sends anyo
     assert.equal(html.match(/role="combobox"/g)?.length, 1, `${page}: one search`);
   }
   for (const page of pages) assert.doesNotMatch(dist(page), /For other ranks, matchups, builds and your own profile/, page);
+});
+
+test("a hero's page has the numbers in it, for whoever gets none from deadlock-api.com", { skip: !existsSync(new URL("../dist/stats/names.json", import.meta.url)) }, () => {
+  const heroes = JSON.parse(dist("stats/names.json")).heroes.map((hero) => `stats/heroes/${hero.slug}.html`);
+  assert.deepEqual(pages.filter((page) => page.startsWith("stats/heroes/")).sort(), heroes.sort());
+  const list = dist("stats/heroes.html");
+  for (const page of heroes) {
+    assert.ok(list.includes(`href="/${page.replace(".html", "")}"`), `${page}: linked from the tier list`);
+    const html = dist(page);
+    assert.match(html, /<title>[^<]+ Build, Counters and Skill Order/, page);
+    assert.match(html, /aria-current="true"[^>]*>Heroes</, page);
+    if (/could not be loaded|not enough matches/i.test(html)) continue;
+    for (const part of ["Hard against", "Max order", "Late game", "wins least against"]) assert.ok(html.includes(part), `${page}: ${part}`);
+  }
 });
 
 test("the scripts of the stats pages ask nobody else, store nothing and use none of the forbidden addresses", () => {

@@ -1,4 +1,4 @@
-// What the box of a hero shows: the items that do well in each part of a match, the order of the
+// What the page of a hero shows: the items that do well in each part of a match, the order of the
 // skills, and the other heroes it does well or badly with. The rules are the app's
 // (src/lib/buildSelection.ts and abilityOrder.ts there). Tested in tests/heroDetails.test.mjs.
 
@@ -143,7 +143,7 @@ export type PairRow = [hero: number, other: number, wins: number, matches: numbe
 type CounterAnswer = { hero_id: number; enemy_hero_id: number; wins: number; matches_played: number };
 type SynergyAnswer = { hero_id1: number; hero_id2: number; wins: number; matches_played: number };
 
-// Neither has a filter by hero: one answer serves the box of every hero.
+// Neither has a filter by hero: one answer serves the page of every hero.
 export const counters = {
   path: () => `/v1/analytics/hero-counter-stats${query({ min_unix_timestamp: since(), min_matches: 100 })}`,
   pick: (answer: CounterAnswer[]) => answer.map((r): PairRow => [r.hero_id, r.enemy_hero_id, r.wins, r.matches_played]),
@@ -171,5 +171,5 @@ export function matchupsOf(heroId: number, against: PairRow[], beside: PairRow[]
 export const heroMatchups = async (heroId: number, signal?: AbortSignal): Promise<Matchups> =>
   matchupsOf(heroId, ...(await Promise.all([get<PairRow[]>(counters.path(), { signal, pick: counters.pick }), get<PairRow[]>(synergies.path(), { signal, pick: synergies.pick })])));
 
-/** The site's own copy, one file per hero; a part is `null` when the build got no answer. */
-export type HeroCopy = { at: number; items: ItemRow[][] | null; skills: { order: SkillOrder | null } | null; matchups: Matchups | null };
+/** What the build puts into a hero's page; a part is `null` when it got no answer. */
+export type HeroCopy = { items: ItemRow[][] | null; skills: { order: SkillOrder | null } | null; matchups: Matchups | null };

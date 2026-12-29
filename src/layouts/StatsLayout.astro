@@ -27,7 +27,7 @@ const path = Astro.url.pathname.replace(/(\.html)?\/?$/, "");
   <div class="stats wrap">
     <div class="stats-top">
       <nav class="sub" aria-label="Stats">
-        {sections.map(([href, name]) => <a class="btn" href={href} aria-current={path === href ? "page" : undefined}>{name}</a>)}
+        {sections.map(([href, name]) => <a class="btn" href={href} aria-current={path === href ? "page" : href !== "/stats" && path.startsWith(`${href}/`) ? "true" : undefined}>{name}</a>)}
       </nav>
       {!ownSearch && <Finder />}
     </div>
