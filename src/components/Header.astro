@@ -3,24 +3,33 @@ import { links } from "../site.ts";
 import Logo from "./Logo.astro";
 import Mark from "./Mark.astro";
 
-// The stats are the largest part of the site, so they stand beside the name and not among the links.
-const path = Astro.url.pathname.replace(/(\.html)?\/?$/, "");
-const here = path === "/stats" ? "page" : path.startsWith("/stats/") ? "true" : undefined;
+// The site has two halves, the stats and the app. Both stand beside the name, and the links after them
+// are parts of the app's page, so they show where it is about the app.
+const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, "");
+const inStats = path === "" ? "page" : path.startsWith("/stats/") ? "true" : undefined;
+const inApp = path === "/app" ? "page" : ["/overlay", "/builds", "/no-overwolf"].includes(path) ? "true" : undefined;
 ---
 
 <header class="top wrap">
   <a class="brand" href="/"><Logo />Deadlock Stats</a>
   <nav aria-label="Main">
-    <a class="btn to-stats" href="/stats" aria-current={here}>
+    <a class="btn half" href="/" aria-current={inStats}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 13h4.5v8H3zM9.75 3h4.5v18h-4.5zM16.5 8.5H21V21h-4.5z"></path></svg>
       Stats
     </a>
-    <a class="far to-home" href="/">Home</a>
-    <a class="far" href="/#privacy">Privacy</a>
-    <a class="far" href="/#features">Features</a>
-    <a class="far" href="/#faq">FAQ</a>
+    <a class="btn half last" href="/app" aria-current={inApp}>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M2 3h20v14H2zM4.5 5.5v9h15v-9zM8 19h8v2.5H8z" fill-rule="evenodd"></path></svg>
+      App
+    </a>
+    {inApp && (
+      <>
+        <a class="far" href="/app#privacy">Privacy</a>
+        <a class="far" href="/app#features">Features</a>
+        <a class="far" href="/app#faq">FAQ</a>
+      </>
+    )}
     <a href={links.repo}><Mark of="GitHub" /></a>
     <a href={links.discord}><Mark of="Discord" /></a>
-    <button class="btn" type="button" popovertarget="get">Download</button>
+    <button class="btn to-get" type="button" popovertarget="get">Download</button>
   </nav>
 </header>

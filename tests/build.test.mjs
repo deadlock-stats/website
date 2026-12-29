@@ -48,30 +48,45 @@ test("every page for search engines is in the sitemap, with its own title and de
   // Only pages which show the numbers of the build say when they changed.
   const dated = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod>/g)].map((m) => new URL(m[1]).pathname);
   const heroes = listed.filter((page) => page.startsWith("stats/heroes/")).map((page) => `/${page.replace(".html", "")}`);
-  assert.deepEqual(dated.sort(), ["/stats", "/stats/heroes", "/stats/items", ...heroes].sort());
+  assert.deepEqual(dated.sort(), ["/", "/stats/heroes", "/stats/items", ...heroes].sort());
 });
 
 test("the address Cloudflare gives the site stays out of search engines", () => {
   assert.match(dist("_headers"), /^https:\/\/:project\.pages\.dev\/\*\r?\n {2}X-Robots-Tag: noindex$/m);
 });
 
-test("the start page describes the site and the app for search engines", () => {
-  const data = JSON.parse(dist("index.html").match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
-  assert.deepEqual(data["@graph"].map((x) => [x["@type"], x.name]), [["WebSite", "Deadlock Stats"], ["SoftwareApplication", "Deadlock Stats"]]);
+test("the start page describes the site and the app's page the app for search engines", () => {
+  for (const [page, type, path] of [["index", "WebSite", "/"], ["app", "SoftwareApplication", "/app"]]) {
+    const data = JSON.parse(dist(`${page}.html`).match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+    assert.deepEqual([data["@type"], data.name, data.url], [type, "Deadlock Stats", new URL(path, site.url).href]);
+  }
 });
 
-test("the start page alone has a link back to the top, and it comes last", () => {
-  for (const page of pages) assert.equal(/<\/section>\s*<a class="btn to-top" href="#top" aria-label="Back to top"[^>]*>.*?<\/a>\s*<\/main>/s.test(dist(page)), page === "index.html", page);
+test("the old address of the stats leads to the start page, and no page links to it", () => {
+  assert.match(dist("_redirects"), /^\/stats \/ 301\r?$/m);
+  for (const page of pages) assert.doesNotMatch(dist(page), /href="\/stats\/?["#]/, page);
+});
+
+// What stands behind the # on the stats pages is for their scripts.
+test("every link to a section of the app's page leads to one that is there", () => {
+  for (const page of pages) {
+    assert.doesNotMatch(dist(page), /href="\/#/, page);
+    for (const [, id] of dist(page).matchAll(/href="\/app#([\w-]+)"/g)) assert.ok(dist("app.html").includes(`id="${id}"`), `${page}: ${id}`);
+  }
+});
+
+test("the app's page alone has a link back to the top, and it comes last", () => {
+  for (const page of pages) assert.equal(/<\/section>\s*<a class="btn to-top" href="#top" aria-label="Back to top"[^>]*>.*?<\/a>\s*<\/main>/s.test(dist(page)), page === "app.html", page);
 });
 
 test("no page takes files from another server or runs a script but its own", () => {
   for (const page of pages) {
     // Data for search engines sits in a script tag too, but does not run.
     const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
-    // One script of this site on the start page: it sets where the page snaps and when the link back to the top shows.
-    let own = page === "index.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
+    // One script of this site on the app's page: it sets where the page snaps and when the link back to the top shows.
+    let own = page === "app.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
     // And one on the stats pages, which may ask deadlock-api.com alone and show Steam's pictures of players.
-    const live = page === "stats.html" || page.startsWith("stats/");
+    const live = page === "index.html" || page.startsWith("stats/");
     if (live) own = own.replace(/<script type="module" src="\/_astro\/[^"]+\.js"><\/script>/, "");
     assert.equal(/connect-src 'self' https:\/\/api\.deadlock-api\.com;/.test(html), live, page);
     const images = html.match(/img-src ([^;"]*)/)[1].replaceAll("&#39;", "'");
@@ -93,22 +108,23 @@ test("no page takes files from another server or runs a script but its own", () 
   }
 });
 
-const stats = ["stats", "stats/profile", "stats/heroes", "stats/items", "stats/leaderboard"];
+const stats = ["", "stats/profile", "stats/heroes", "stats/items", "stats/leaderboard"];
 
-test("the header of every page leads to the stats, and marks them on the stats pages alone", () => {
+test("the header of every page leads to the stats and the app, and marks the one the page belongs to", () => {
   for (const page of pages) {
-    const links = dist(page).match(/<header.*?<\/header>/s)[0].match(/<a [^>]*href="\/stats"[^>]*>/g);
-    assert.equal(links.length, 1, page);
-    assert.equal(links[0].match(/aria-current="(\w+)"/)?.[1], page === "stats.html" ? "page" : page.startsWith("stats/") ? "true" : undefined, page);
+    const halves = [...dist(page).matchAll(/<a class="btn half[^"]*" href="([^"]+)"(?: aria-current="(\w+)")?/g)].map((m) => [m[1], m[2]]);
+    const stats = page === "index.html" ? "page" : page.startsWith("stats/") ? "true" : undefined;
+    const app = page === "app.html" ? "page" : ["overlay.html", "builds.html", "no-overwolf.html"].includes(page) ? "true" : undefined;
+    assert.deepEqual(halves, [["/", stats], ["/app", app]], page);
   }
 });
 
 test("the stats pages link to each other, each marks itself, and none sends anyone to the app instead", () => {
   for (const page of stats) {
-    const html = dist(`${page}.html`);
+    const html = dist(`${page || "index"}.html`);
     const nav = html.match(/<nav class="sub"[^>]*>(.*?)<\/nav>/s)[1];
-    assert.deepEqual([...nav.matchAll(/href="\/([^"]+)"/g)].map((m) => m[1]), stats);
-    assert.deepEqual([...nav.matchAll(/href="\/([^"]+)" aria-current="page"/g)].map((m) => m[1]), [page]);
+    assert.deepEqual([...nav.matchAll(/href="\/([^"]*)"/g)].map((m) => m[1]), stats);
+    assert.deepEqual([...nav.matchAll(/href="\/([^"]*)" aria-current="page"/g)].map((m) => m[1]), [page]);
     assert.equal(html.match(/role="combobox"/g)?.length, 1, `${page}: one search`);
   }
   // Which match it is stands behind the #, so there is one page for all of them, under the profiles.

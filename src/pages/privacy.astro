@@ -14,12 +14,12 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
     <h1>Privacy policy</h1>
     <p>
       This privacy policy explains which personal data is processed when you visit this website. In short: there
-      are no cookies, no analytics and no tracking. Only the stats pages ask other servers: deadlock-api.com for
-      the numbers, and Steam for the profile pictures of players.
+      are no cookies, no analytics and no tracking. The start page and the other stats pages ask two other servers:
+      deadlock-api.com for the numbers, and Steam for the profile pictures of players. No other page does.
     </p>
     <p>
       It covers the website only. What the app keeps on your PC and which connections it makes is described in
-      the <a href="/#privacy">privacy section of the start page</a>.
+      the <a href="/app#privacy">privacy section of the app's page</a>.
     </p>
 
     <h2>1. Controller</h2>
@@ -47,19 +47,20 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
 
     <h2>3. Stats: requests to deadlock-api.com</h2>
     <p>
-      When you open one of the pages under <a href="/stats">Stats</a>, your browser requests current numbers from
-      api.deadlock-api.com. That server thereby receives your IP address, the time of the request and information
-      about your browser and operating system. No cookies and no address of the page you are on are sent.
-      deadlock-api.com is a community project, not run by me.
+      When you open the <a href="/">start page</a> or one of the other stats pages (profile, heroes, items,
+      leaderboard and match), your browser requests current numbers from api.deadlock-api.com. That server
+      thereby receives your IP address, the time of the request and information about your browser and operating
+      system. No cookies and no address of the page you are on are sent. deadlock-api.com is a community
+      project, not run by me.
     </p>
     <p>
-      If you search for a player, it also receives the name you typed into the search. This happens when you press
-      Enter or click the search, and by itself after a short pause in typing if no hero or item matches your text.
-      If you open a profile, it receives the account ID of that player, and on the profile and the leaderboard the
-      IDs of the players listed there. If you open a match, it receives the ID of the match, the account IDs of
-      its players and, for the rank, that of the player whose profile you came from. None of this goes to the web
-      server of this website: the IDs in the address of a profile or a match stand behind a # and stay in your
-      browser.
+      If you search for a player, it also receives the name you typed into the search. This happens when you
+      press Enter or click the search, and by itself after a short pause in typing if no hero or item matches
+      your text. If you open a profile, it receives the account ID of that player, and on the profile, the
+      leaderboard and the start page the IDs of the players listed there. If you open a match, it receives the
+      ID of the match, the account IDs of its players and, for the rank, that of the player whose profile you
+      came from. None of this goes to the web server of this website: the IDs in the address of a profile or a
+      match stand behind a # and stay in your browser.
     </p>
     <p>
       Profiles, matches and the leaderboard show what deadlock-api.com publishes about Steam accounts: name,
@@ -73,9 +74,9 @@ const authorities = "https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Lae
 
     <h2>4. Stats: profile pictures from Steam</h2>
     <p>
-      The profile pictures of players in the search, on profiles, on the leaderboard and on the overview of the
-      stats are loaded by your browser directly from avatars.steamstatic.com, a server of Steam. Steam is run by
-      Valve Corporation, P.O. Box 1688, Bellevue, WA 98009, USA. That server thereby receives your IP address, the
+      The profile pictures of players in the search, on profiles, on the leaderboard and on the start page are
+      loaded by your browser directly from avatars.steamstatic.com, a server of Steam. Steam is run by Valve
+      Corporation, P.O. Box 1688, Bellevue, WA 98009, USA. That server thereby receives your IP address, the
       time of the request, the requested picture and information about your browser and operating system. The
       address of the page you are on is not sent.
     </p>
