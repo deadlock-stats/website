@@ -95,6 +95,14 @@ test("no page takes files from another server or runs a script but its own", () 
 
 const stats = ["stats", "stats/profile", "stats/heroes", "stats/items", "stats/leaderboard"];
 
+test("the header of every page leads to the stats, and marks them on the stats pages alone", () => {
+  for (const page of pages) {
+    const links = dist(page).match(/<header.*?<\/header>/s)[0].match(/<a [^>]*href="\/stats"[^>]*>/g);
+    assert.equal(links.length, 1, page);
+    assert.equal(links[0].match(/aria-current="(\w+)"/)?.[1], page === "stats.html" ? "page" : page.startsWith("stats/") ? "true" : undefined, page);
+  }
+});
+
 test("the stats pages link to each other, each marks itself, and none sends anyone to the app instead", () => {
   for (const page of stats) {
     const html = dist(`${page}.html`);
