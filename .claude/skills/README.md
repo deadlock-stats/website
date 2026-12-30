@@ -4,7 +4,7 @@ Skills for coding agents (Claude Code reads `.claude/skills/<name>/SKILL.md`). T
 
 ## Origin
 
-Copied on 2026-12-28 from [deadlock-stats](https://github.com/deadlock-stats/deadlock-stats/tree/main/.claude/skills) (GPL-3.0) and adapted to this repository: paths, commands, commit format and project rules. Most of them come from the `.agents/skills` folder of [deadlock-mod-manager](https://github.com/deadlock-mod-manager/deadlock-mod-manager) (GPL-3.0). The agents in `.claude/agents` belong to `impeccable`.
+Copied on 2026-12-28 from [deadlock-stats](https://github.com/deadlock-stats/deadlock-stats/tree/main/.claude/skills) (GPL-3.0) and adapted to this repository: paths, commands, commit format and project rules. `dan` and `isitsimple` followed on 2026-12-30. Most of them come from the `.agents/skills` folder of [deadlock-mod-manager](https://github.com/deadlock-mod-manager/deadlock-mod-manager) (GPL-3.0). The agents in `.claude/agents` belong to `impeccable`.
 
 Some skills carry their own upstream license, kept in the skill folder:
 
