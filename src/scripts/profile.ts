@@ -15,6 +15,7 @@ import { placeText, topText, type Standing } from "../lib/standing.ts";
 import { matchGrade, MIN_SCORED, NUMBERS, numberSummary, atAGlance, overallGrade, strengths, type MatchGrade, type NumberId, type NumberScore } from "../lib/strengths.ts";
 import { radar } from "./charts.ts";
 import { avatar, empty, failed, h, icon, paint, panel, select, skeleton, table, tabs } from "./dom.ts";
+import { noteProfile, shownLast } from "./last-profile.ts";
 import { deathsTab, resetDeaths } from "./profile-deaths.ts";
 import { against, heroScores, performanceTab, resetPerformance } from "./profile-performance.ts";
 import { gradeText, heroName, notReady, rankSelect, SUMMARY_MATCHES, tone, usualFrom, View, type Picks, type Reading } from "./profile-view.ts";
@@ -74,9 +75,13 @@ function follow(): void {
   if (picks) left.set(step, { picks, listed, pickedHero, heroTab });
   player = next;
   const before = left.get(history.state);
+  // Back from another page, the profile opens on the tab it was left on.
+  const last = shownLast();
   if (!before) history.replaceState(crypto.randomUUID(), "");
   step = history.state;
-  ({ picks, listed, pickedHero, heroTab } = before ?? { picks: { tab: "overview", mode: MODES[0]!, tier: undefined }, listed: null, pickedHero: null, heroTab: "stats" });
+  const tab = (last?.id === player && TABS.find(([id]) => id === last.tab)?.[0]) || "overview";
+  ({ picks, listed, pickedHero, heroTab } = before ?? { picks: { tab, mode: MODES[0]!, tier: undefined }, listed: null, pickedHero: null, heroTab: "stats" });
+  noteProfile({ id: player, tab: picks.tab });
   resetPerformance();
   resetDeaths();
   // On the way back the browser scrolls to where it was left.
@@ -165,6 +170,7 @@ function drawHead(view: View, steam: Loaded<Person | null>, name: string, own: R
 
 function openTab(tab: Picks["tab"]): void {
   picks.tab = tab;
+  noteProfile({ id: player, tab });
   store.refresh();
 }
 
