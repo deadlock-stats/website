@@ -10,11 +10,8 @@ Some skills carry their own upstream license, kept in the skill folder:
 
 | Skill | Upstream | License |
 | --- | --- | --- |
-| babysit | t3dotgg/tstack (Theo Browne) | MIT, `babysit/LICENSE` |
 | humanizer | Siqi Chen | MIT, `humanizer/LICENSE` |
 | security-best-practices | not named upstream | Apache-2.0, `security-best-practices/LICENSE.txt` |
-| security-threat-model | not named upstream | Apache-2.0, `security-threat-model/LICENSE.txt` |
-| skill-creator | Anthropic and OpenAI skill-creator | see the note in `skill-creator/SKILL.md` |
 
 ## Not taken from the app
 
@@ -22,6 +19,9 @@ Some skills carry their own upstream license, kept in the skill folder:
 | --- | --- |
 | react-best-practices, split-react-components | The website has no React |
 | security-review | Written for Tauri and Rust; `security-best-practices` covers the web |
-| logging-best-practices | The website writes no logs |
+
+## Removed
+
+Taken out on 2026-12-30, as they had no known use here or another skill covers them: `adversarial-review`, `babysit`, `calldiff`, `code-simplifier`, `create-verification-skill`, `fix-pr`, `handoff`, `improve-codebase-architecture`, `maintain-verification-skill`, `opensrc`, `rebase`, `recomposing-commits`, `security-threat-model`, `show-me`, `skill-creator`, `skill-scanner`, `thermo-nuclear-code-quality-review`, `wait-what`. The Git history still has them.
 
 Project rules every skill defers to: [README.md](../../README.md).
