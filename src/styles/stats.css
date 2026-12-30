@@ -181,13 +181,12 @@ html:has(.box[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .home-find .finder { width: min(680px, 100%); }
 .home-find .finder input { min-height: 60px; padding-left: 20px; border-width: 2px; border-color: var(--gold); font-size: 1.2rem; }
 .home-find .finder kbd { top: 19px; right: 18px; }
-.home-app { position: relative; min-width: 0; padding: 24px 22px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--panel); }
-.home-app > div { max-width: 310px; }
+.home-app { display: grid; grid-template-columns: minmax(0, 1fr) var(--shot, 216px); align-items: center; gap: 20px; min-width: 0; padding: 24px 22px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--panel); }
 .home-app h2 { font-size: 2.1rem; }
-.home-app p { margin-block: 10px 20px; }
-/* The overlay runs out of the box, so its own team is large enough to read. */
-.home-app .shot { position: absolute; top: 26px; left: 362px; width: 470px; }
-.home-app .shot img { box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--line-strong); }
+.home-app p { margin-block: 10px 20px; text-wrap: balance; }
+/* The enemy half of the overlay's picture: 432 x 542 of its 880 x 626 pixels, from 440, 76. */
+.home-app .shot { aspect-ratio: 432 / 542; overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 10px 24px #0008; }
+.home-app .shot img { width: calc(880 / 432 * 100%); max-width: none; height: auto; margin: calc(-76 / 432 * 100%) 0 0 calc(-440 / 432 * 100%); border: 0; border-radius: 0; box-shadow: none; }
 
 /* ---------- Profile ---------- */
 .profile-intro { display: grid; justify-items: start; gap: 16px; padding-block: 8px 40px; }
@@ -389,10 +388,10 @@ i.gap { background: repeating-linear-gradient(135deg, var(--line-strong) 0 3px, 
 
 /* On a phone the app is one line on the way to the lists: it runs on a PC. */
 @media (max-width: 639px) {
-  .home-app { padding: 12px 14px; }
+  .home-app { display: block; padding: 12px 14px; }
   .home-app :is(.shot, p, .primary) { display: none; }
-  .home-app > div { max-width: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .home-app > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .home-app h2 { font-size: 1.3rem; }
 }
 @media (min-width: 960px) { .home { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 960px) and (max-width: 1099px) { .home-app .shot { left: 340px; } }
+@media (min-width: 960px) and (max-width: 1099px) { .home-app { --shot: 180px; } }
