@@ -9,6 +9,7 @@ import { hrefOf, loadNames, type Names } from "../lib/names.ts";
 import { searchPlayers, type Person } from "../lib/player.ts";
 import { isLink, isPlayerName, matchNames } from "../lib/search.ts";
 import { avatar, h, icon } from "./dom.ts";
+import "./last-profile.ts";
 
 /** This many heroes and this many items are listed. */
 const NAMES = 4;
