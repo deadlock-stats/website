@@ -1,16 +1,18 @@
 ---
+import Finder from "../../components/Finder.astro";
 import StatsLayout from "../../layouts/StatsLayout.astro";
 ---
 
 <StatsLayout
   title="Deadlock Player Profile and Grade · Deadlock Stats"
+  ownSearch
   description="Look up any Deadlock player: a grade from S+ to D against their own rank, six scores, matches, heroes and a map of their deaths."
 >
   <div class="profile-intro">
     <h1>Deadlock player profile</h1>
     <p class="lead">A grade from S+ to D against players of the same rank, and the matches behind it.</p>
     <p>Search a Steam name, or paste an account ID, a SteamID64 or the link to a Steam profile. No login and no download.</p>
-    <p><button class="btn primary" type="button">Search a player</button></p>
+    <Finder />
   </div>
   <div class="profile-head" hidden></div>
   <div class="profile-body" hidden></div>
