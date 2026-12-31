@@ -25,21 +25,24 @@ const groups = [
           <h3>{group.name}</h3>
           <p class="quiet">{group.note}</p>
         </div>
-        <ul>
-          {group.files.map((d) => (
-            <li>
-              <p>
-                <b>{d.system}</b>
-                <span class="quiet">{d.kind}</span>
-              </p>
-              {release ? (
-                <a class="btn primary" href={downloadUrl(d, release)} aria-label={`Download for ${d.system}`}>Download</a>
-              ) : (
-                <span class="get-soon">Coming soon</span>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div>
+          <ul>
+            {group.files.map((d) => (
+              <li>
+                <p>
+                  <b>{d.system}</b>
+                  <span class="quiet">{d.kind}</span>
+                </p>
+                {release ? (
+                  <a class="btn primary" href={downloadUrl(d, release)} aria-label={`Download for ${d.system}`}>Download</a>
+                ) : (
+                  <span class="get-soon">Coming soon</span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {group.files === windows && <p class="get-hint">If Windows warns you: <b>More info</b>, then <b>Run anyway</b>.</p>}
+        </div>
       </section>
     ))
   }

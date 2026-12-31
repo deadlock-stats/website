@@ -23,7 +23,7 @@ import Shot from "./Shot.astro";
   <div class="stage">
     <Shot
       src={live}
-      alt="The Live page during a match: six enemies with their win rate, games and rank on their hero, and below it a build against this team."
+      alt="The Live page during a match: six enemies with their win rate, games and rank, their souls and K/D/A, and the souls of both teams."
       class="crop window"
       sizes="(min-width: 1264px) 1200px, (min-width: 700px) 94vw, 142vw"
       widths={[480, 720, 960, 1200, 1680, 2400]}
@@ -32,7 +32,7 @@ import Shot from "./Shot.astro";
     <Shot
       class="stage-overlay"
       src={overlay}
-      alt="The overlay: both teams with rank and win rate, the build as item icons, and the souls ahead of the rank average."
+      alt="The overlay: both teams with level, K/D/A and souls, the build as item icons, and the souls ahead of the rank average."
       sizes="(min-width: 1264px) 440px, (min-width: 700px) 36vw, calc(100vw - 2 * clamp(18px, 4vw, 32px))"
       widths={[340, 440, 660, 880]}
     />

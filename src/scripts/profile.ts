@@ -49,6 +49,8 @@ function toMatch(m: HistoryEntry): Match {
 }
 
 const intro = document.querySelector<HTMLElement>(".profile-intro")!;
+const bar = document.querySelector<HTMLElement>(".stats-top")!;
+const finder = document.querySelector<HTMLElement>(".finder")!;
 const head = document.querySelector<HTMLElement>(".profile-head")!;
 const body = document.querySelector<HTMLElement>(".profile-body")!;
 const title = document.title;
@@ -91,6 +93,9 @@ function follow(): void {
 
 function draw(): void {
   intro.hidden = player != null;
+  // The one search: in the middle of the empty page, above a player as on every other page.
+  const home = player == null ? intro : bar;
+  if (finder.parentElement !== home) home.append(finder);
   head.hidden = body.hidden = player == null;
   if (player == null) {
     document.title = title;
@@ -450,7 +455,6 @@ function heroStats(view: View, matches: Match[], own: Reading): (Node | null)[] 
 
 // ---------------------------------------------------------------- start
 
-intro.querySelector("button")?.addEventListener("click", () => document.querySelector<HTMLInputElement>(".finder input")?.focus());
 window.addEventListener("hashchange", follow);
 follow();
 

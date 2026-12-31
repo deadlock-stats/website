@@ -178,15 +178,15 @@ html:has(.box[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .home-find { display: grid; align-content: center; gap: 14px; }
 .stats .home-find h1 { font-size: clamp(min(2.7rem, 13.5vw), 7vw, 4.9rem); white-space: nowrap; }
 .home-find .quiet { text-wrap: balance; }
-.home-find .finder { width: min(680px, 100%); }
-.home-find .finder input { min-height: 60px; padding-left: 20px; border-width: 2px; border-color: var(--gold); font-size: 1.2rem; }
-.home-find .finder kbd { top: 19px; right: 18px; }
+.home-find .finder, .profile-intro .finder { width: min(680px, 100%); }
+.home-find .finder input, .profile-intro .finder input { min-height: 60px; padding-left: 20px; border-width: 2px; border-color: var(--gold); font-size: 1.2rem; }
+.home-find .finder kbd, .profile-intro .finder kbd { top: 19px; right: 18px; }
 .home-app { display: grid; grid-template-columns: minmax(0, 1fr) var(--shot, 216px); align-items: center; gap: 20px; min-width: 0; padding: 24px 22px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--panel); }
 .home-app h2 { font-size: 2.1rem; }
 .home-app p { margin-block: 10px 20px; text-wrap: balance; }
-/* The enemy half of the overlay's picture: 432 x 542 of its 880 x 626 pixels, from 440, 76. */
+/* The enemy half of the overlay's picture: 432 x 542 of its 880 x 696 pixels, from 440, 146. */
 .home-app .shot { aspect-ratio: 432 / 542; overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 10px 24px #0008; }
-.home-app .shot img { width: calc(880 / 432 * 100%); max-width: none; height: auto; margin: calc(-76 / 432 * 100%) 0 0 calc(-440 / 432 * 100%); border: 0; border-radius: 0; box-shadow: none; }
+.home-app .shot img { width: calc(880 / 432 * 100%); max-width: none; height: auto; margin: calc(-146 / 432 * 100%) 0 0 calc(-440 / 432 * 100%); border: 0; border-radius: 0; box-shadow: none; }
 
 /* ---------- Profile ---------- */
 .profile-intro { display: grid; justify-items: start; gap: 16px; padding-block: 8px 40px; }
