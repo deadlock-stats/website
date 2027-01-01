@@ -12,7 +12,7 @@ interface Props {
   noindex?: boolean;
   /** schema.org data for search engines. */
   data?: object;
-  /** The app's page alone loads a script, /snap.js, from this site. */
+  /** The app's page alone loads a script, scripts/snap.js, from this site. */
   snap?: boolean;
   /** The stats pages, the start page among them, load a script from this site, which asks deadlock-api.com for numbers and shows Steam's pictures of players. */
   live?: boolean;
@@ -70,6 +70,5 @@ const csp = `default-src 'none'; ${snap || live ? "script-src 'self'; " : ""}${l
     <main id="main"><slot /></main>
     <Footer />
     <DownloadPopup />
-    {snap && <script is:inline src="/snap.js" defer></script>}
   </body>
 </html>

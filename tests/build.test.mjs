@@ -84,6 +84,7 @@ test("the app's page has one dot per section, in the order of the page", () => {
   const dots = [...app.match(/<nav class="dots".*?<\/nav>/s)[0].matchAll(/href="#([\w-]+)" aria-label="[^"]+"/g)].map(([, id]) => id);
   const sections = [...app.matchAll(/<section\b([^>]*)>/g)].map(([, attributes]) => attributes.match(/\bid="([^"]+)"/)?.[1] ?? "top");
   assert.deepEqual(dots, sections);
+  assert.deepEqual(app.match(/<a href="#[\w-]+" aria-label="[^"]+" aria-current="true">/g), ['<a href="#top" aria-label="Start" aria-current="true">']);
 });
 
 test("no page takes files from another server or runs a script but its own", () => {
@@ -91,10 +92,10 @@ test("no page takes files from another server or runs a script but its own", () 
     // Data for search engines sits in a script tag too, but does not run.
     const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
     // One script of this site on the app's page: it sets where the page snaps, which dot is lit and when the link back to the top shows.
-    let own = page === "app.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
+    const snap = page === "app.html";
     // And one on the stats pages, which may ask deadlock-api.com alone and show Steam's pictures of players.
     const live = page === "index.html" || page.startsWith("stats/");
-    if (live) own = own.replace(/<script type="module" src="\/_astro\/[^"]+\.js"><\/script>/, "");
+    const own = snap || live ? html.replace(/<script type="module" src="\/_astro\/[^"]+\.js"><\/script>/, "") : html;
     assert.equal(/connect-src 'self' https:\/\/api\.deadlock-api\.com;/.test(html), live, page);
     const images = html.match(/img-src ([^;"]*)/)[1].replaceAll("&#39;", "'");
     assert.equal(images, live ? "'self' data: https://avatars.steamstatic.com" : "'self' data:", page);
