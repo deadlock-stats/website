@@ -60,16 +60,6 @@ export function toMatch({ match_info: m }: Answer, radius: number): MatchInfo {
 export const matchDetails = (id: number, radius: number, signal?: AbortSignal): Promise<MatchInfo> =>
   get(`/v1/matches/${id}/metadata${query({ disable_steam: "true" })}`, { signal, pick: (answer: Answer) => toMatch(answer, radius) });
 
-const SUBRANKS = 6;
-
-/** The rank in the middle of the players' own, as a badge; `null` where nobody has one. */
-export function averageBadge(badges: (number | null)[]): number | null {
-  const steps = badges.flatMap((b) => (b ? [Math.floor(b / 10) * SUBRANKS + (b % 10) - 1] : []));
-  if (!steps.length) return null;
-  const middle = Math.round(steps.reduce((a, b) => a + b, 0) / steps.length);
-  return Math.floor(middle / SUBRANKS) * 10 + (middle % SUBRANKS) + 1;
-}
-
 export type MatchAddress = { match: number; account: number | null };
 
 /** "#123-456" is match 123 seen from player 456. */
