@@ -1,26 +1,13 @@
 ---
 import { downloads, downloadUrl, links, site } from "../site.ts";
-import Mark from "./Mark.astro";
 
 const { release } = site;
 ---
 
 <section id="download" class="download wrap" aria-labelledby="download-title">
   <div>
-    <h2 id="download-title">{release ? "Download" : "First release coming soon"}</h2>
-    {
-      release ? (
-        <p>Version {release}. <a href={links.changelog}>What is new</a></p>
-      ) : (
-        <>
-          <p>It will be on GitHub. Until then, you can <a href={links.source}>build the app from source</a>.</p>
-          <div class="buttons">
-            <a class="btn primary big" href={links.releases}>Releases on <Mark of="GitHub" /></a>
-            <a class="btn big" href={links.discord}>Join <Mark of="Discord" /></a>
-          </div>
-        </>
-      )
-    }
+    <h2 id="download-title">Download</h2>
+    <p>Version {release}. <a href={links.changelog}>What is new</a></p>
   </div>
   <div>
     <ul class="files">
@@ -28,7 +15,7 @@ const { release } = site;
         downloads.map((d) => (
           <li>
             <span>{d.system}</span>
-            {release ? <a class="btn primary" href={downloadUrl(d, release)}>{d.kind}</a> : <b>{d.kind}</b>}
+            <a class="btn primary" href={downloadUrl(d, release)}>{d.kind}</a>
           </li>
         ))
       }

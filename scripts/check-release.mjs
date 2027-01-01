@@ -22,12 +22,10 @@ const invite = await fetch(`https://discord.com/api/v10/invites/${links.discord.
 if (!invite) problems.push("The Discord invitation could not be found.");
 else if (invite.expires_at) problems.push(`The Discord invitation expires on ${invite.expires_at.slice(0, 10)}.`);
 
-if (site.release) {
-  for (const download of downloads) {
-    const url = downloadUrl(download, site.release);
-    const ok = await fetch(url, { method: "HEAD" }).then((r) => r.ok, () => false);
-    if (!ok) problems.push(`Download not found: ${url}`);
-  }
+for (const download of downloads) {
+  const url = downloadUrl(download, site.release);
+  const ok = await fetch(url, { method: "HEAD" }).then((r) => r.ok, () => false);
+  if (!ok) problems.push(`Download not found: ${url}`);
 }
 
 if (problems.length > 0) {

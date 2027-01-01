@@ -14,7 +14,7 @@ const groups = [
   <div class="get-head">
     <div>
       <h2 id="get-title">Choose your system</h2>
-      <p class="quiet">{release ? `Version ${release}` : "First release coming soon"}</p>
+      <p class="quiet">Version {release}</p>
     </div>
     <button class="btn get-close" type="button" popovertarget="get" popovertargetaction="hide" aria-label="Close" autofocus>×</button>
   </div>
@@ -33,11 +33,7 @@ const groups = [
                   <b>{d.system}</b>
                   <span class="quiet">{d.kind}</span>
                 </p>
-                {release ? (
-                  <a class="btn primary" href={downloadUrl(d, release)} aria-label={`Download for ${d.system}`}>Download</a>
-                ) : (
-                  <span class="get-soon">Coming soon</span>
-                )}
+                <a class="btn primary" href={downloadUrl(d, release)} aria-label={`Download for ${d.system}`}>Download</a>
               </li>
             ))}
           </ul>

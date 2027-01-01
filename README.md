@@ -22,7 +22,7 @@ pnpm test      # checks dist/, run pnpm build first
 [src/site.ts](src/site.ts) holds the two things that change:
 
 - `url`: the public address. Canonical links, the sitemap, `robots.txt` and the preview image derive from it.
-- `release`: fetched from the latest GitHub release at build time, so a new release only needs a rebuild. If GitHub is unreachable it falls back to the last known version in `latestRelease()`.
+- `release`: fetched from the latest GitHub release at build time, so a new release only needs a rebuild. Without an answer from GitHub the build stops, and the site that is online stays.
 
 ## Publishing
 
