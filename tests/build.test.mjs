@@ -79,11 +79,18 @@ test("the app's page alone has a link back to the top, and it comes last", () =>
   for (const page of pages) assert.equal(/<\/section>\s*<a class="btn to-top" href="#top" aria-label="Back to top"[^>]*>.*?<\/a>\s*<\/main>/s.test(dist(page)), page === "app.html", page);
 });
 
+test("the app's page has one dot per section, in the order of the page", () => {
+  const app = dist("app.html").match(/<main.*<\/main>/s)[0];
+  const dots = [...app.match(/<nav class="dots".*?<\/nav>/s)[0].matchAll(/href="#([\w-]+)" aria-label="[^"]+"/g)].map(([, id]) => id);
+  const sections = [...app.matchAll(/<section\b([^>]*)>/g)].map(([, attributes]) => attributes.match(/\bid="([^"]+)"/)?.[1] ?? "top");
+  assert.deepEqual(dots, sections);
+});
+
 test("no page takes files from another server or runs a script but its own", () => {
   for (const page of pages) {
     // Data for search engines sits in a script tag too, but does not run.
     const html = dist(page).replaceAll(/<script type="application\/ld\+json">.*?<\/script>/g, "");
-    // One script of this site on the app's page: it sets where the page snaps and when the link back to the top shows.
+    // One script of this site on the app's page: it sets where the page snaps, which dot is lit and when the link back to the top shows.
     let own = page === "app.html" ? html.replace('<script src="/snap.js" defer></script>', "") : html;
     // And one on the stats pages, which may ask deadlock-api.com alone and show Steam's pictures of players.
     const live = page === "index.html" || page.startsWith("stats/");
