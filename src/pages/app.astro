@@ -8,7 +8,7 @@ import Hero from "../components/Hero.astro";
 import Privacy from "../components/Privacy.astro";
 import MoreThanStats from "../components/MoreThanStats.astro";
 import Layout from "../layouts/Layout.astro";
-import { links, site } from "../site.ts";
+import { demo, links, site } from "../site.ts";
 
 const description =
   "A free Deadlock stats tracker and overlay: ranks and win rates of both teams, a build for this match, and what to work on. No Overwolf, ads or account.";
@@ -32,6 +32,18 @@ const data = {
   downloadUrl: `${url}#download`,
   releaseNotes: links.changelog,
 };
+
+// One dot per section, in the order of the page.
+const dots = [
+  ["top", "Start"],
+  ["privacy", "Privacy"],
+  ...(demo ? [["demo", "Demo"]] : []),
+  ["features", "Features"],
+  ["fair-play", "Fair play"],
+  ["more", "More than stats"],
+  ["download", "Download"],
+  ["faq", "FAQ"],
+];
 ---
 
 <Layout
@@ -40,6 +52,9 @@ const data = {
   data={data}
   snap
 >
+  <nav class="dots" aria-label="Sections">
+    {dots.map(([id, name]) => <a href={`#${id}`} aria-label={name}></a>)}
+  </nav>
   <Hero />
   <Privacy />
   <Demo />

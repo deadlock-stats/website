@@ -296,6 +296,15 @@ body:has(.get:popover-open) { overflow: hidden; }
 .to-top.on { visibility: visible; opacity: 1; }
 main:has(.to-top) + .foot { margin-top: 0; }
 
+/* ---------- One dot per section, on the app's page ---------- */
+/* Only where the page settles on sections, see "One screen per section". */
+.dots { display: none; }
+.dots a { display: grid; place-items: center; width: 24px; height: 30px; }
+/* The dark ring keeps a dot visible on the glow behind the first screen. */
+.dots a::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 2px var(--bg); }
+.dots a:hover::before { background: var(--text); }
+.dots a[aria-current]::before { scale: 1.75; background: var(--gold); }
+
 /* ---------- Footer ---------- */
 .foot { margin-top: var(--gap); background: var(--spine); border-top: 1px solid var(--line); padding-block: 40px 48px; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 16px 0; }
@@ -422,6 +431,7 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .btn, summary, .foot a, .top nav a { transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease); }
+  .dots a::before { transition: scale 200ms var(--ease), background-color 200ms var(--ease); }
   .to-top { transition: background-color 160ms var(--ease), border-color 160ms var(--ease), opacity 160ms var(--ease), visibility 160ms; }
   .tabs span { transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease); }
   .slides > .feature { animation: appear 500ms var(--ease); }
@@ -438,6 +448,8 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
   h2::before, .tabs span::after { background: CanvasText; }
   .knob::after { background: CanvasText; }
   .wire::before, .wire::after { background: CanvasText; }
+  .dots a::before { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+  .dots a[aria-current]::before { background: Highlight; }
 }
 
 /* ---------- One screen per section ---------- */
@@ -479,6 +491,8 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
   .foot:is(main + *) { margin-top: 0; }
   /* In the free corner of the last screen, which stays as high as it is. */
   .to-top { margin-block: -52px 8px; }
+  /* In the margin beside the content, however narrow it is. */
+  .dots { position: fixed; z-index: 1; top: 50%; right: clamp(4px, calc((100vw - 1264px) / 4), 28px); translate: 0 -50%; display: grid; }
 }
 
 /* Screens cross-fade with the scroll: each part follows how far its whole screen has come in or gone,

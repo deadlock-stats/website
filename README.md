@@ -2,7 +2,7 @@
 
 The website of [Deadlock Stats](https://github.com/deadlock-stats/deadlock-stats), a free, open source companion app for Deadlock on Windows and Linux.
 
-It is a static [Astro](https://astro.build) site. The only JavaScript is a small script of its own on the app's page, which sets where the page snaps and when the link back to the top shows, one on each of the stats pages, the start page among them, and the demo of the app, in a frame of its own. It sets no cookies and stores nothing in the browser. Only the stats pages ask other servers: deadlock-api.com for the numbers, and avatars.steamstatic.com for the profile pictures of players. A content security policy in every page enforces that.
+It is a static [Astro](https://astro.build) site. The only JavaScript is a small script of its own on the app's page, which sets where the page snaps, which dot beside it is lit and when the link back to the top shows, one on each of the stats pages, the start page among them, and the demo of the app, in a frame of its own. It sets no cookies and stores nothing in the browser. Only the stats pages ask other servers: deadlock-api.com for the numbers, and avatars.steamstatic.com for the profile pictures of players. A content security policy in every page enforces that.
 
 ## Run it
 

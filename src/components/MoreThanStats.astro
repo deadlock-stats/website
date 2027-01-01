@@ -10,7 +10,7 @@ const more: [name: string, text: string, link?: string][] = [
 ];
 ---
 
-<section class="rest wrap" aria-labelledby="more-title">
+<section id="more" class="rest wrap" aria-labelledby="more-title">
   <h2 id="more-title">More than just stats</h2>
   <dl class="more">
     {more.map(([name, text, link]) => <div><dt>{name}</dt><dd>{text}{link && <> <a href={link}>More about it</a></>}</dd></div>)}

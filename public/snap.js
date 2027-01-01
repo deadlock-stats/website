@@ -16,14 +16,16 @@ let timer;
 let target = null;
 let turned = 0;
 let long = false;
-// On the way back to the top, no section on the way holds the page. A turn of the wheel ends that.
-let returning = false;
+// The section a dot or the way back to the top was clicked for. Until the page is there, no section on
+// the way holds it: a long scroll can stall for longer than the pause. The wheel, a key or a press ends that.
+let heading = null;
 
 function settle() {
   target = null;
   long = false;
-  returning &&= scrollY > 0;
-  if (returning || !screens.matches) return;
+  if (heading && scrollY > 0 && Math.abs(heading.getBoundingClientRect().top) > 1) return;
+  heading = null;
+  if (!screens.matches) return;
   const view = innerHeight;
   for (const [i, section] of sections.entries()) {
     const { top, bottom, height } = section.getBoundingClientRect();
@@ -52,7 +54,23 @@ function offerTop() {
 }
 offerTop();
 addEventListener("resize", offerTop);
-toTop.addEventListener("click", () => (returning = true));
+toTop.addEventListener("click", () => (heading = sections[0]));
+
+// One dot per section, in the same order. The section in the middle of the screen has the lit one.
+const dots = [...document.querySelectorAll(".dots a")];
+function light() {
+  const now = sections.findLastIndex((section) => section.getBoundingClientRect().top <= innerHeight / 2);
+  for (const [i, dot] of dots.entries()) dot.ariaCurrent = i === now ? "true" : null;
+}
+light();
+addEventListener("resize", light);
+for (const type of ["keydown", "pointerdown"]) addEventListener(type, () => (heading = null));
+for (const [i, dot] of dots.entries()) {
+  dot.addEventListener("click", () => {
+    heading = sections[i];
+    target = null;
+  });
+}
 
 // This takes over from the CSS snapping.
 const takeOver = () => (document.documentElement.style.scrollSnapType = screens.matches ? "none" : "");
@@ -65,6 +83,7 @@ addEventListener("scroll", () => {
   if (scrollY !== last) down = scrollY > last;
   last = scrollY;
   offerTop();
+  light();
   clearTimeout(timer);
   timer = setTimeout(settle, long ? LONG_PAUSE : PAUSE);
 }, { passive: true });
@@ -72,7 +91,7 @@ addEventListener("scroll", () => {
 // The browser ignores the wheel while the page settles. Whoever keeps turning it wants to go on, so that
 // ends the settling. One more notch in the same direction does not.
 addEventListener("wheel", (event) => {
-  returning = false;
+  heading = null;
   if (target === null) return;
   turned += event.deltaY;
   if (turned * (target - scrollY) >= 0 && Math.abs(turned) < SHOWING) return;
