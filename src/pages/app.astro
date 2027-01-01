@@ -28,7 +28,9 @@ const data = {
   offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
   sameAs: [links.repo, links.discord],
-  ...(site.release && { softwareVersion: site.release, downloadUrl: `${url}#download`, releaseNotes: links.changelog }),
+  softwareVersion: site.release,
+  downloadUrl: `${url}#download`,
+  releaseNotes: links.changelog,
 };
 ---
 

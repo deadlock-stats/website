@@ -2,6 +2,7 @@
 // built, and in the visitor's browser, which asks deadlock-api.com for the current numbers.
 
 import { daysAgo, get, query } from "./api.ts";
+import { percent } from "./format.ts";
 import { wilsonLower } from "./wilson.ts";
 
 export const DAYS = 14;
@@ -17,8 +18,6 @@ const HERO_TIERS: Rule[] = [["S", 0.53, "53%+"], ["A", 0.515, "51.5%+"], ["B", 0
 /** Items by the win rate against items of the same price: the plain one puts every expensive item on top. */
 const ITEM_TIERS: Rule[] = [["S", 0.025, "+2.5 or more"], ["A", 0.01, "+1"], ["B", 0, "+0"], ["C", -0.01, "−1"], ["D", -0.025, "−2.5"], ["F", -Infinity, "below"]];
 export const TIERS: Record<Kind, Rule[]> = { heroes: HERO_TIERS, items: ITEM_TIERS };
-
-export const percent = (rate: number) => `${(rate * 100).toFixed(1)}%`;
 
 export const tooltip = (name: string, { winRate, matches }: Rank) => `${name}: ${percent(winRate)} win rate, ${matches.toLocaleString("en-US")} matches`;
 

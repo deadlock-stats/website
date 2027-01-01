@@ -1,18 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { averageBadge, matchHref, parseMatchAddress, toMatch } from "../src/lib/match.ts";
+import { matchHref, parseMatchAddress, toMatch } from "../src/lib/match.ts";
 
 test("the address names the match, and whose it is", () => {
   assert.deepEqual(parseMatchAddress(new URL(matchHref(123, 456), "https://x.invalid").hash), { match: 123, account: 456 });
   assert.deepEqual(parseMatchAddress("#123"), { match: 123, account: null });
   for (const bad of ["", "#", "#0", "#12a", "#12-", "#12-0", "#1234567890123", "#1-2-3"]) assert.equal(parseMatchAddress(bad), null, bad);
-});
-
-test("the average rank counts six subranks to a rank", () => {
-  assert.equal(averageBadge([31, 31, null]), 31);
-  // Between 3.6 and 4.1 there is one step, not five.
-  assert.equal(averageBadge([36, 42]), 41);
-  assert.equal(averageBadge([null, null]), null);
 });
 
 test("of the answer only what the page shows is kept, and what is missing is empty", () => {

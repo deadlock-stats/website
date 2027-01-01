@@ -1,11 +1,18 @@
 // @ts-expect-error: the project has no types for Node, and this is all it needs.
 import { existsSync } from "node:fs";
 
-// ponytail: falls back to the last known version if GitHub is unreachable; bump it now and then.
-async function latestRelease(): Promise<string | null> {
-  const res = await fetch("https://api.github.com/repos/deadlock-stats/deadlock-stats/releases/latest").catch(() => null);
-  const tag: unknown = res?.ok ? (await res.json()).tag_name : null;
-  return typeof tag === "string" ? tag.replace(/^v/, "") : "0.3.3";
+const repo = "https://github.com/deadlock-stats/deadlock-stats";
+
+/**
+ * The version the app's own updater is offered. GitHub's API would allow only 60 questions an hour
+ * per address, which every build at Cloudflare shares. Without an answer the build stops, and the
+ * site that is online stays: better than an old version to download.
+ */
+async function latestRelease(): Promise<string> {
+  const res = await fetch(`${repo}/releases/latest/download/latest.json`).catch(() => null);
+  const version: unknown = res?.ok ? (await res.json()).version : null;
+  if (typeof version !== "string") throw new Error(`GitHub did not name the app's latest release (${res?.status ?? "not reachable"}).`);
+  return version;
 }
 
 /** Everything that changes when the site moves to its domain or the app gets a release. */
@@ -13,14 +20,13 @@ export const site = {
   /** The one place for the public address: canonical links, sitemap, robots.txt and the preview image derive from it. */
   url: "https://deadlockstats.app",
 
-  /** The latest GitHub release, fetched at build time, such as "0.3.0". `null` shows "First release coming soon". */
+  /** The latest GitHub release, fetched at build time, such as "0.3.0". */
   release: await latestRelease(),
 };
 
 /** The app's demo, or `null` when `scripts/get-demo.mjs` found none. */
 export const demo = existsSync("public/demo/index.html") ? "/demo/index.html" : null;
 
-const repo = "https://github.com/deadlock-stats/deadlock-stats";
 export const links = {
   repo,
   releases: `${repo}/releases`,
