@@ -3,9 +3,11 @@
 // One notch of a mouse wheel is about 100 pixels: a single one, by accident, does not snap.
 const SHOWING = 150;
 // How long the page has to be still before it settles, in milliseconds. In a long scroll the wheel stops
-// briefly between two turns, so that takes longer.
-const PAUSE = 120;
-const LONG_PAUSE = 500;
+// briefly between two turns. When the page settled in such a stop, it next waits for as long as that stop
+// took and a little more, up to the longest pause.
+const PAUSE = 80;
+const MARGIN = 100;
+const LONGEST_PAUSE = 500;
 const screens = matchMedia("(min-width: 900px) and (min-height: 640px)");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const sections = [...document.querySelectorAll(".hero, .privacy, .demo, .features, .rest, .fair, .download, .faq")];
@@ -15,14 +17,17 @@ let timer;
 // While the page settles: where it goes, and how far the wheel was turned meanwhile.
 let target = null;
 let turned = 0;
-let long = false;
+let pause = PAUSE;
+// When the page last moved under the wheel, and how long it was still before the wheel turned again.
+let moved = 0;
+let still = 0;
 // The section a dot or the way back to the top was clicked for. Until the page is there, no section on
 // the way holds it: a long scroll can stall for longer than the pause. The wheel, a key or a press ends that.
 let heading = null;
 
 function settle() {
   target = null;
-  long = false;
+  pause = PAUSE;
   if (heading && scrollY > 0 && Math.abs(heading.getBoundingClientRect().top) > 1) return;
   heading = null;
   if (!screens.matches) return;
@@ -84,8 +89,9 @@ addEventListener("scroll", () => {
   last = scrollY;
   offerTop();
   light();
+  if (target === null) moved = performance.now();
   clearTimeout(timer);
-  timer = setTimeout(settle, long ? LONG_PAUSE : PAUSE);
+  timer = setTimeout(settle, pause);
 }, { passive: true });
 
 // The browser ignores the wheel while the page settles. Whoever keeps turning it wants to go on, so that
@@ -93,9 +99,10 @@ addEventListener("scroll", () => {
 addEventListener("wheel", (event) => {
   heading = null;
   if (target === null) return;
+  if (turned === 0) still = performance.now() - moved;
   turned += event.deltaY;
   if (turned * (target - scrollY) >= 0 && Math.abs(turned) < SHOWING) return;
   target = null;
-  long = true;
+  pause = Math.min(still + MARGIN, LONGEST_PAUSE);
   scrollTo({ top: scrollY, behavior: "instant" });
 }, { passive: true });
