@@ -1,0 +1,43 @@
+---
+// One answer per column, in the order of the columns.
+const columns = ["Free with no ads", "Open source*", "Runs without the Overwolf client", "Linux version", "Items picked against the enemy team"];
+// "optional": there is also a version that needs the Overwolf client.
+const rows: [name: string, free: boolean, source: boolean, overwolf: boolean | "optional", linux: boolean, items: boolean][] = [
+  ["Deadlock Stats", true, true, true, true, true],
+  ["Tool A", false, false, "optional", true, true],
+  ["Tool B", false, false, true, false, true],
+  ["Tool C", false, false, false, false, true],
+  ["Tool D", false, false, false, false, true],
+];
+---
+
+<section id="compare" class="rest wrap" aria-labelledby="compare-title">
+  <h2 id="compare-title">How it compares</h2>
+  <div class="versus" role="region" tabindex="0" aria-label="Comparison table">
+    <table>
+      <caption><span>Deadlock Stats and four other Deadlock tools. A tick means yes, a dash means no.</span></caption>
+      <thead>
+        <tr><th scope="col">Tool</th>{columns.map((name) => <th scope="col">{name}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map(([name, ...answers]) => (
+          <tr>
+            <th scope="row">{name}</th>
+            {answers.map((yes) => (
+              <td class={yes ? undefined : "no"}>
+                <svg viewBox="-6 0 32 20" fill="none" stroke="currentColor" stroke-width="2.4" role="img" aria-label={yes === "optional" ? "Yes, optional" : yes ? "Yes" : "No"}>
+                  <path d={yes ? "M4 10.5l4 4 8-9" : "M5 10h10"}></path>
+                  {yes === "optional" && <path d="M-1 3Q-5 10-1 17M21 3Q25 10 21 17" stroke-width="1.6"></path>}
+                </svg>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="versus-foot">
+    <p>With the in-game mod, Deadlock Stats also loads a build for your match when you open the shop.</p>
+    <p class="quiet">* The source code is linked on the tool's website. Tick in brackets (optional): there is also a version that needs the Overwolf client. Checked in January 2027 against public information and, for one answer, the tool itself.</p>
+  </div>
+</section>

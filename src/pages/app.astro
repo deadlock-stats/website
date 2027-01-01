@@ -1,4 +1,5 @@
 ---
+import Compare from "../components/Compare.astro";
 import Demo from "../components/Demo.astro";
 import Download from "../components/Download.astro";
 import FairPlay from "../components/FairPlay.astro";
@@ -39,6 +40,7 @@ const dots = [
   ["privacy", "Privacy"],
   ...(demo ? [["demo", "Demo"]] : []),
   ["features", "Features"],
+  ["compare", "Compare"],
   ["fair-play", "Fair play"],
   ["more", "More than stats"],
   ["download", "Download"],
@@ -59,6 +61,7 @@ const dots = [
   <Privacy />
   <Demo />
   <Features />
+  <Compare />
   <FairPlay />
   <MoreThanStats />
   <Download />

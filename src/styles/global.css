@@ -1,6 +1,6 @@
 /* Deadlock Stats website. Occult noir: 1940s New York, old newspapers, gothic stone and soot.
-   Brass is your PC: only the privacy section is filled with it. Spirit green is the one
-   supernatural colour, kept for focus, hover and the "No"s of fair play. */
+   Brass is your PC: only the privacy section and the app's row in the comparison are filled with it.
+   Spirit green is the one supernatural colour, kept for focus, hover and the "No"s of fair play. */
 
 /* Big Shoulders (SIL OFL 1.1, see ../assets/fonts/OFL-BigShoulders.txt), Latin subset, 600 to 800. */
 @font-face {
@@ -188,7 +188,7 @@ main:has(.hero, .home)::after { content: ""; position: absolute; z-index: -1; in
 :is(.demo, .features, .fair, .rest, .download, .faq) h2::before { content: ""; display: block; width: 88px; height: 12px; margin-bottom: 14px; background: var(--accent, var(--gold)); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='12'%3E%3Cpath fill='%23000' d='M0 5.5h32v1H0zM56 5.5h32v1H56zM44 0l6 6-6 6-6-6z'/%3E%3C/svg%3E") no-repeat; }
 /* These headings take the two glow colours, turn about down the page. */
 #features-title, #more-title, #faq-title { --accent: var(--spirit); color: var(--accent); }
-#demo-title, #fair-title, #download-title { --accent: var(--ember); color: var(--accent); }
+#demo-title, #fair-title, #compare-title, #download-title { --accent: var(--ember); color: var(--accent); }
 
 /* ---------- Features ---------- */
 .demo, .features, .fair, .rest, .download, .faq { padding-top: var(--gap); }
@@ -212,6 +212,37 @@ main:has(.hero, .home)::after { content: ""; position: absolute; z-index: -1; in
 .more dt { font-weight: 600; }
 .more dd { color: var(--muted); max-width: 62ch; }
 .show > .quiet { margin-top: 18px; }
+
+/* ---------- Comparison: Deadlock Stats is a brass plate with the double frame of the main button.
+   On a small screen only the table scrolls, the names stay. ---------- */
+.versus { margin-top: 14px; overflow-x: auto; }
+/* Separate borders: collapsed ones do not move with the sticky names. */
+.versus table { width: 100%; min-width: 720px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.versus caption { text-align: left; color: var(--muted); }
+.versus caption span { position: sticky; left: 0; display: inline-block; max-width: calc(100vw - 2 * var(--pad) - 16px); } /* 16px: 100vw counts the scrollbar. */
+.versus :is(th, td) { padding: 12px 10px; text-align: center; }
+.versus th { font-family: var(--display); font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+.versus thead th { padding-block: 24px 14px; vertical-align: bottom; font-size: 1.15rem; line-height: 1.1; text-wrap: balance; }
+.versus :is(th, td):first-child { position: sticky; left: 0; width: 150px; padding-left: 18px; background: var(--grain), var(--bg); text-align: left; }
+.versus thead :is(:nth-child(4), :nth-child(6)) { width: 20%; } /* The two long titles. */
+.versus tbody th { font-size: 1.5rem; line-height: 1.05; color: var(--muted); }
+.versus tbody tr + tr > * { border-bottom: 1px solid var(--line); }
+.versus .no { color: var(--muted); }
+.versus svg { display: inline-block; vertical-align: middle; width: 42px; height: 26px; }
+.versus tbody tr:first-child { background: var(--gold); } /* No seams between the cells. */
+.versus tbody tr:first-child > * { --frame: linear-gradient(#19130a80, #19130a80) no-repeat; --x: 0px; --side: 0 0 / 0 0; padding-block: 20px; color: var(--gold-ink); background:
+  var(--frame) var(--x) 4px / 100% 1px, var(--frame) var(--x) calc(100% - 4px) / 100% 1px, var(--frame) var(--side), var(--gold); }
+.versus tbody tr:first-child > th { --x: 4px; --side: 4px 50% / 1px calc(100% - 8px); font-size: 1.7rem; font-weight: 800; line-height: 0.95; }
+.versus tbody tr:first-child > :last-child { --x: -4px; --side: calc(100% - 4px) 50% / 1px calc(100% - 8px); }
+.versus tbody tr:first-child svg { width: 62px; height: 38px; stroke-width: 3; }
+.versus-foot { display: grid; gap: 10px; margin-top: 24px; }
+@media (min-width: 900px) {
+  .versus :is(th, td):first-child { width: 26%; }
+  .versus thead :is(:nth-child(4), :nth-child(6)) { width: 18%; }
+  .versus thead th { font-size: clamp(1.15rem, 1.7vw, 1.35rem); }
+  .versus tbody tr:first-child > th { padding-right: 0; font-size: clamp(1.65rem, 3.2vw, 2.5rem); white-space: nowrap; }
+  .versus-foot { grid-template-columns: 2fr 3fr; gap: 40px; }
+}
 
 /* On wide screens the gallery turns by itself, five seconds each, until a tab is picked.
    The three lie on top of each other, so the page keeps its height as they change. */
@@ -486,6 +517,10 @@ mark { background: #c6a15f24; color: var(--gold-hover); padding: 1px 6px; border
   .feature .shot img { width: auto; max-width: 100%; max-height: calc(100svh - 310px); margin-inline: auto; }
   .wins .pics { grid-template-columns: auto auto; justify-content: center; }
   .rest .more { margin-top: clamp(16px, 3svh, 32px); }
+  .versus thead th { padding-block: clamp(12px, 3svh, 36px) 12px; }
+  .versus tbody :is(th, td) { padding-block: clamp(6px, 1.3svh, 14px); }
+  .versus tbody tr:first-child > * { padding-block: clamp(12px, 2.6svh, 26px); }
+  .versus-foot { margin-top: clamp(14px, 3svh, 32px); }
   .show > .quiet { margin-top: 18px; }
   .faq { min-height: calc(100svh - 240px); align-content: center; }
   .foot:is(main + *) { margin-top: 0; }

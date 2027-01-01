@@ -87,6 +87,14 @@ test("the app's page has one dot per section, in the order of the page", () => {
   assert.deepEqual(app.match(/<a href="#[\w-]+" aria-label="[^"]+" aria-current="true">/g), ['<a href="#top" aria-label="Start" aria-current="true">']);
 });
 
+test("every row of the comparison has a cell for each column", () => {
+  const table = dist("app.html").match(/<section id="compare".*?<\/section>/s)[0];
+  const [head, ...rows] = [...table.matchAll(/<tr\b.*?<\/tr>/gs)].map(([row]) => row);
+  const columns = head.match(/<th scope="col"/g).length;
+  assert.ok(rows.length > 0);
+  for (const row of rows) assert.equal(row.match(/<t[hd]\b/g).length, columns, row);
+});
+
 test("no page takes files from another server or runs a script but its own", () => {
   for (const page of pages) {
     // Data for search engines sits in a script tag too, but does not run.
